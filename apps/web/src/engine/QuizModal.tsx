@@ -1,0 +1,303 @@
+import type { AnswerKey } from '@webchotreem/shared-types';
+import { ArrowRight, CheckCircle2, Circle, Heart, RotateCcw, Star, Volume2, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { audioManager } from '../core/audio-manager';
+import type { AttemptResult, PlayQuestion } from './game-types';
+import { resolveOptionVisual } from './option-visuals';
+
+interface QuizModalProps {
+  gameName: string;
+  question: PlayQuestion;
+  totalQuestions: number;
+  solvedCount: number;
+  onSubmitAnswer: (
+    questionId: string,
+    selectedKey: AnswerKey,
+    responseTimeMs: number,
+  ) => Promise<AttemptResult>;
+  onSolvedContinue: () => void;
+  onClose: () => void;
+}
+
+// 3 hình khối màu sắc trực quan thay cho chữ cái A/B/C giúp trẻ 3–6 tuổi nhận diện và nhớ theo giọng đọc
+const OPTION_SHAPES: Record<
+  AnswerKey,
+  { bg: string; color: string; voiceName: string; Icon: typeof Circle }
+> = {
+  A: { bg: 'bg-sky-100', color: 'text-sky-600', voiceName: 'Hình tròn xanh', Icon: Circle },
+  B: { bg: 'bg-amber-100', color: 'text-amber-600', voiceName: 'Ngôi sao vàng', Icon: Star },
+  C: { bg: 'bg-emerald-100', color: 'text-emerald-600', voiceName: 'Trái tim xanh', Icon: Heart },
+};
+
+export function QuizModal({
+  gameName,
+  question,
+  totalQuestions,
+  solvedCount,
+  onSubmitAnswer,
+  onSolvedContinue,
+  onClose,
+}: QuizModalProps) {
+  const [submitting, setSubmitting] = useState(false);
+  const [selectedKey, setSelectedKey] = useState<AnswerKey | null>(null);
+  const [status, setStatus] = useState<'idle' | 'wrong' | 'correct'>('idle');
+  const [feedback, setFeedback] = useState<string>('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [speakingTarget, setSpeakingTarget] = useState<'prompt' | AnswerKey | null>(null);
+  const openedAtRef = useRef<number>(performance.now());
+
+  // Tự động đọc trọn vẹn: Câu hỏi -> Đáp án 1 -> Đáp án 2 -> Đáp án 3 kèm sáng viền từng thẻ cho trẻ chưa biết đọc
+  const playFullQuestionAndOptions = useCallback(() => {
+    const steps = [
+      {
+        text: question.promptText,
+        audioUrl: question.audioUrl,
+        onStart: () => setSpeakingTarget('prompt'),
+        onEnd: () => setSpeakingTarget((cur) => (cur === 'prompt' ? null : cur)),
+      },
+      ...question.options.map((opt) => ({
+        text: `${OPTION_SHAPES[opt.key].voiceName}: ${opt.text}`,
+        onStart: () => setSpeakingTarget(opt.key),
+        onEnd: () => setSpeakingTarget((cur) => (cur === opt.key ? null : cur)),
+      })),
+    ];
+
+    audioManager.speakSequence(steps, () => setSpeakingTarget(null));
+  }, [question.audioUrl, question.options, question.promptText]);
+
+  useEffect(() => {
+    openedAtRef.current = performance.now();
+    setSelectedKey(null);
+    setStatus('idle');
+    setFeedback('');
+    setErrorMsg(null);
+    setSpeakingTarget(null);
+    playFullQuestionAndOptions();
+    return () => {
+      audioManager.stopSpeech();
+    };
+  }, [question.id, playFullQuestionAndOptions]);
+
+  const handleChoose = async (key: AnswerKey) => {
+    // Khóa bấm đúp trong lúc đang gửi đáp án hoặc khi câu đã trả lời đúng
+    if (submitting || status === 'correct') return;
+
+    audioManager.stopSpeech();
+    setSpeakingTarget(null);
+    setSubmitting(true);
+    setSelectedKey(key);
+    setErrorMsg(null);
+    const elapsedMs = Math.max(0, Math.round(performance.now() - openedAtRef.current));
+
+    try {
+      const result = await onSubmitAnswer(question.id, key, elapsedMs);
+      setFeedback(result.feedbackText);
+      if (result.isCorrect) {
+        setStatus('correct');
+        audioManager.playCorrect();
+        audioManager.speak(result.feedbackText);
+      } else {
+        setStatus('wrong');
+        audioManager.playWrong();
+        audioManager.speak(result.feedbackText);
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Chưa gửi được, bé thử lại nhé!');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const pct = Math.min(100, Math.round((solvedCount / Math.max(1, totalQuestions)) * 100));
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 sm:p-6 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quiz-question-title"
+    >
+      <div className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[var(--surface-card)] border-2 border-[var(--border-subtle)] p-4 sm:p-8 shadow-2xl">
+        {/* Thanh đầu tối giản: tên vườn + thanh tiến độ trực quan + nút đóng >= 48px */}
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3 flex-1 min-w-0">
+            <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--surface-subtle)] px-3.5 py-1.5 text-sm font-bold text-[var(--primary)]">
+              {gameName}
+            </span>
+            <div className="h-3 flex-1 max-w-xs overflow-hidden rounded-full bg-[var(--surface-muted)]">
+              <div
+                className="h-full rounded-full bg-[var(--accent-amber)] transition-all duration-300"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Đóng câu hỏi"
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+          >
+            <X className="h-6 w-6" />
+          </button>
+        </div>
+
+        {/* Hộp câu hỏi: nút loa to phát lại trọn vẹn câu hỏi + 3 đáp án, sáng viền khi đang đọc */}
+        <div
+          className={`mb-5 rounded-2xl p-4 sm:p-6 border-2 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-4 ${
+            speakingTarget === 'prompt'
+              ? 'border-[var(--accent-amber)] bg-[var(--accent-amber-soft)]/50 ring-4 ring-[var(--accent-amber)]/30'
+              : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)]'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={playFullQuestionAndOptions}
+            aria-label="Nghe lại câu hỏi và cả 3 đáp án"
+            className="btn-tactile inline-flex h-16 px-4 sm:w-16 sm:px-0 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--primary)] text-white"
+          >
+            <Volume2 className="h-8 w-8 shrink-0" />
+            <span className="sm:hidden text-sm font-extrabold">Nghe lại</span>
+          </button>
+
+          <div className="flex-1 min-w-0">
+            <h2
+              id="quiz-question-title"
+              className="text-lg sm:text-2xl font-bold leading-snug text-[var(--text-primary)]"
+            >
+              {question.promptText}
+            </h2>
+            {question.promptImageUrl && (
+              <img
+                src={question.promptImageUrl}
+                alt="Hình minh họa câu hỏi"
+                className="mt-3 max-h-44 rounded-2xl object-contain"
+              />
+            )}
+          </div>
+        </div>
+
+        {/* 3 Thẻ đáp án: TOÀN BỘ THẺ bấm được (>= 128px), có hình minh họa ngữ cảnh & nút loa 48x48 tách riêng */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-5">
+          {question.options.map((opt) => {
+            const isPicked = selectedKey === opt.key;
+            const isCorrectPicked = isPicked && status === 'correct';
+            const isWrongPicked = isPicked && status === 'wrong';
+            const isSpeaking = speakingTarget === opt.key;
+            const shape = OPTION_SHAPES[opt.key];
+            const ShapeIcon = shape.Icon;
+            const visual = resolveOptionVisual(opt.text, opt.key);
+            const VisualIcon = visual.Icon;
+
+            let stateClass = 'card-tactile card-tactile-interactive';
+            if (isCorrectPicked) {
+              stateClass =
+                'border-2 border-[var(--primary)] bg-[var(--status-success-soft)] shadow-[0_3px_0_var(--primary)]';
+            } else if (isWrongPicked) {
+              stateClass =
+                'border-2 border-[var(--accent-coral)] bg-[var(--status-danger-soft)] animate-shake-gentle';
+            } else if (isSpeaking) {
+              stateClass =
+                'border-2 border-[var(--accent-amber)] bg-[var(--accent-amber-soft)]/45 ring-4 ring-[var(--accent-amber)]/35 scale-[1.01]';
+            }
+
+            return (
+              <div key={opt.key} className={`relative rounded-3xl transition-all ${stateClass}`}>
+                {/* Nút loa riêng 48x48px tách biệt với nút chọn đáp án */}
+                <button
+                  type="button"
+                  aria-label={`Nghe đáp án ${opt.key}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSpeakingTarget(opt.key);
+                    audioManager.speakSequence(
+                      [
+                        {
+                          text: opt.text,
+                          onStart: () => setSpeakingTarget(opt.key),
+                          onEnd: () => setSpeakingTarget(null),
+                        },
+                      ],
+                      () => setSpeakingTarget(null),
+                    );
+                  }}
+                  className="absolute right-3 top-3 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-amber)] text-white shadow-md hover:opacity-95 active:scale-95"
+                >
+                  <Volume2 className="h-5 w-5" />
+                </button>
+
+                {/* Toàn bộ thẻ là 1 nút chọn đáp án rộng rãi giúp trẻ 3–6 tuổi chạm đâu cũng ăn */}
+                <button
+                  type="button"
+                  disabled={submitting || status === 'correct'}
+                  onClick={() => void handleChoose(opt.key)}
+                  aria-label={`Chọn đáp án ${opt.key}: ${opt.text}`}
+                  className="flex w-full h-full min-h-32 sm:min-h-48 flex-col items-start sm:items-center justify-between gap-3 rounded-3xl p-4 pr-16 sm:pr-4 text-left sm:text-center focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
+                >
+                  <div className="flex items-center gap-3 sm:flex-col sm:w-full">
+                    <span
+                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full sm:self-start ${shape.bg} ${shape.color}`}
+                      aria-hidden="true"
+                    >
+                      <ShapeIcon className="h-5 w-5 fill-current" />
+                    </span>
+
+                    {opt.imageUrl ? (
+                      <img
+                        src={opt.imageUrl}
+                        alt={opt.text}
+                        className="h-20 sm:h-24 w-auto max-w-full rounded-xl object-contain mx-auto"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className={`inline-flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl ${visual.bgClass} ${visual.iconClass}`}
+                      >
+                        <VisualIcon className="h-8 w-8 sm:h-9 sm:w-9" />
+                      </span>
+                    )}
+                  </div>
+
+                  <span className="text-base sm:text-lg font-bold leading-snug text-[var(--text-primary)]">
+                    {opt.text}
+                  </span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Trạng thái lỗi mạng thân thiện */}
+        {errorMsg && (
+          <div className="mb-4 rounded-2xl bg-[var(--status-danger-soft)] px-4 py-3 text-sm font-bold text-[var(--status-danger)]">
+            {errorMsg}
+          </div>
+        )}
+
+        {/* Thanh phản hồi ngắn gọn, ấm áp */}
+        {status === 'wrong' && (
+          <div className="flex items-center justify-center gap-2.5 rounded-2xl bg-[var(--accent-amber-soft)] border-2 border-[var(--accent-amber)] px-4 py-3.5 text-[var(--text-primary)] font-extrabold text-base sm:text-lg">
+            <RotateCcw className="h-6 w-6 text-[var(--accent-amber)] shrink-0" />
+            <span>{feedback || 'Ôi, chưa đúng rồi! Bé chọn lại nhé!'}</span>
+          </div>
+        )}
+
+        {status === 'correct' && (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl bg-[var(--status-success-soft)] border-2 border-[var(--primary)] px-5 py-4">
+            <div className="flex items-center gap-3 text-[var(--primary)] font-extrabold text-lg">
+              <CheckCircle2 className="h-8 w-8 shrink-0" />
+              <span>{feedback || 'Đúng rồi! Bé giỏi quá!'}</span>
+            </div>
+            <button
+              type="button"
+              onClick={onSolvedContinue}
+              className="btn-tactile inline-flex min-h-14 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-[var(--primary)] px-8 py-2.5 text-base font-extrabold text-white"
+            >
+              <span>Tiếp tục</span>
+              <ArrowRight className="h-5 w-5" />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

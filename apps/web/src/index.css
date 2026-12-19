@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+/* Semantic Design Tokens — Vườn Quyền Của Bé (WCAG AA >= 4.5:1) */
+:root {
+  --bg-canvas: #fdfbf5;
+  --bg-sunlight-end: #eef8f2;
+  --surface-card: #ffffff;
+  --surface-hero: #fff5dc;
+  --surface-subtle: #eef7f2;
+  --surface-muted: #f5f3eb;
+  --border-subtle: #e6e2d5;
+  --border-strong: #d4cec0;
+
+  --primary: #1d7a5f;
+  --primary-hover: #17644d;
+  --primary-depth: #12513e;
+  --on-primary: #ffffff;
+
+  --accent-amber: #d97706;
+  --accent-amber-soft: #fef3c7;
+  --accent-coral: #dc4c3e;
+  --accent-coral-depth: #a93226;
+
+  --text-primary: #1a2620;
+  --text-secondary: #516158;
+  --text-muted: #708077;
+
+  --status-success: #15803d;
+  --status-success-soft: #e6f6ec;
+  --status-danger: #b91c1c;
+  --status-danger-soft: #fee2e2;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+}
+
+/* Nút bấm cơ học 3D thân thiện trẻ em (chỉ dùng transform GPU-only) */
+.btn-tactile {
+  transition: transform 120ms ease, background-color 150ms ease, box-shadow 120ms ease;
+  box-shadow: 0 4px 0 var(--primary-depth);
+}
+.btn-tactile:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--primary-depth);
+}
+
+.btn-tactile-coral {
+  background-color: var(--accent-coral);
+  color: #ffffff;
+  box-shadow: 0 5px 0 var(--accent-coral-depth);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.btn-tactile-coral:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--accent-coral-depth);
+}
+
+.card-tactile {
+  background-color: var(--surface-card);
+  border: 2px solid var(--border-subtle);
+  box-shadow: 0 3px 0 var(--border-subtle);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.card-tactile-interactive:hover:not(:disabled) {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+.card-tactile-interactive:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--border-subtle);
+}
+
+/* Chuyển động GPU-only cho 3 trò chơi */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes gentleSway {
+  0%, 100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes pulseRing {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.45;
+  }
+}
+
+@keyframes shakeGentle {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@keyframes waterFall {
+  0% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate3d(-18px, 84px, 0) scale(1.1); opacity: 0; }
+}
+
+.animate-float-slow {
+  animation: floatSlow 3.4s ease-in-out infinite;
+}
+.animate-gentle-sway {
+  animation: gentleSway 4s ease-in-out infinite;
+}
+.animate-pulse-ring {
+  animation: pulseRing 1.8s ease-in-out infinite;
+}
+.animate-shake-gentle {
+  animation: shakeGentle 0.32s ease-in-out;
+}
+.animate-water-fall {
+  animation: waterFall 0.85s ease-in infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-gentle-sway,
+  .animate-pulse-ring,
+  .animate-water-fall {
+    animation: none !important;
+  }
+}
