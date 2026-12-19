@@ -2,6 +2,7 @@ import type { AnswerKey } from '@webchotreem/shared-types';
 import {
   Archive,
   ArchiveRestore,
+  ArrowLeft,
   BarChart3,
   CheckCircle2,
   Clock,
@@ -25,6 +26,7 @@ import {
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AdultSidebarLayout } from '../components/AdultSidebarLayout';
+import { PaginationBar } from '../components/PaginationBar';
 import { apiRequest } from '../core/api';
 import { audioManager } from '../core/audio-manager';
 import {
@@ -132,6 +134,9 @@ const STATUS_BADGES: Record<AssignmentStatus, { label: string; cls: string }> = 
   },
 };
 
+const GAMES_PAGE_SIZE = 7;
+const QUESTIONS_PAGE_SIZE = 10;
+
 export function QuestionBankPage() {
   const navigate = useNavigate();
 
@@ -142,9 +147,15 @@ export function QuestionBankPage() {
 
   const [filterClassId, setFilterClassId] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | AssignmentStatus>('ACTIVE');
+  const [engineFilter, setEngineFilter] = useState<string>('');
+  const [gameSearch, setGameSearch] = useState('');
+  const [gamePage, setGamePage] = useState(1);
+
   const [selectedAssignmentId, setSelectedAssignmentId] = useState<string | null>(null);
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [packDetail, setPackDetail] = useState<QuestionPackDetail | null>(null);
   const [questionSearch, setQuestionSearch] = useState('');
+  const [questionPage, setQuestionPage] = useState(1);
 
   const [loading, setLoading] = useState(true);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -546,9 +557,27 @@ export function QuestionBankPage() {
     URL.revokeObjectURL(url);
   };
 
-  const visibleGames = assignments.filter(
-    (a) => statusFilter === 'ALL' || a.status === statusFilter,
+  const visibleGames = assignments.filter((a) => {
+    if (statusFilter !== 'ALL' && a.status !== statusFilter) return false;
+    if (engineFilter && a.game.key !== engineFilter) return false;
+    const kw = gameSearch.trim().toLowerCase();
+    if (!kw) return true;
+    return (
+      a.displayTitle.toLowerCase().includes(kw) ||
+      a.game.name.toLowerCase().includes(kw) ||
+      (a.classroom?.name.toLowerCase().includes(kw) ?? false)
+    );
+  });
+
+  const safeGamePage = Math.min(
+    gamePage,
+    Math.max(1, Math.ceil(visibleGames.length / GAMES_PAGE_SIZE)),
   );
+  const pagedGames = visibleGames.slice(
+    (safeGamePage - 1) * GAMES_PAGE_SIZE,
+    safeGamePage * GAMES_PAGE_SIZE,
+  );
+
   const canEditSelectedPack = Boolean(packDetail?.canEdit);
   const filteredQuestions = (packDetail?.questions ?? []).filter((q) => {
     const kw = questionSearch.trim().toLowerCase();
@@ -559,6 +588,15 @@ export function QuestionBankPage() {
       q.optionsJson.some((o) => o.text.toLowerCase().includes(kw))
     );
   });
+
+  const safeQuestionPage = Math.min(
+    questionPage,
+    Math.max(1, Math.ceil(filteredQuestions.length / QUESTIONS_PAGE_SIZE)),
+  );
+  const pagedQuestions = filteredQuestions.slice(
+    (safeQuestionPage - 1) * QUESTIONS_PAGE_SIZE,
+    safeQuestionPage * QUESTIONS_PAGE_SIZE,
+  );
 
   const countByStatus = (st: AssignmentStatus) => assignments.filter((a) => a.status === st).length;
 
@@ -583,13 +621,13 @@ export function QuestionBankPage() {
     >
       {/* Tiêu đề + Lọc lớp + Tạo trò chơi mới */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)]">
             Trò chơi & Câu hỏi của lớp
           </h1>
           <p className="text-sm text-[var(--text-secondary)] mt-1">
-            Tạo mới, nhân bản, đổi tên/ảnh bìa, đặt thời gian thi đấu, ẩn/lưu trữ/xóa trò chơi và
-            biên soạn toàn bộ câu hỏi ngay tại đây.
+            Chọn trò chơi ở cột trái để đổi tên, ảnh bìa, nhân bản, ẩn/lưu trữ/xóa và biên soạn câu
+            hỏi ngay bên phải mà không cần cuộn trang.
           </p>
         </div>
 
@@ -598,8 +636,11 @@ export function QuestionBankPage() {
             <select
               aria-label="Lọc theo lớp"
               value={filterClassId}
-              onChange={(e) => setFilterClassId(e.target.value)}
-              className="h-11 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
+              onChange={(e) => {
+                setFilterClassId(e.target.value);
+                setGamePage(1);
+              }}
+              className="h-11 max-w-full sm:max-w-[220px] truncate rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
             >
               <option value="">Tất cả lớp ({classes.length})</option>
               {classes.map((c) => (
@@ -623,12 +664,12 @@ export function QuestionBankPage() {
 
       {toast && (
         <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[var(--primary)] bg-[var(--status-success-soft)] px-4 py-3 text-sm font-bold text-[var(--primary)]">
-          <span className="inline-flex items-center gap-2">
+          <span className="inline-flex items-center gap-2 min-w-0 break-words">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             {toast}
           </span>
           <button type="button" onClick={() => setToast(null)} aria-label="Đóng thông báo">
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 shrink-0" />
           </button>
         </div>
       )}
@@ -639,7 +680,7 @@ export function QuestionBankPage() {
           <button
             type="button"
             onClick={() => void loadWorkspace()}
-            className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-bold"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 text-xs font-bold"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Tải lại
@@ -647,399 +688,541 @@ export function QuestionBankPage() {
         </div>
       )}
 
-      {/* Thanh lọc trạng thái Trò chơi: Đang mở / Đang ẩn / Lưu trữ / Tất cả */}
-      <div className="flex flex-wrap items-center gap-2">
-        {(
-          [
-            { key: 'ACTIVE', label: `Đang mở (${countByStatus('ACTIVE')})` },
-            { key: 'HIDDEN', label: `Đang ẩn (${countByStatus('HIDDEN')})` },
-            { key: 'ARCHIVED', label: `Lưu trữ (${countByStatus('ARCHIVED')})` },
-            { key: 'ALL', label: `Tất cả (${assignments.length})` },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setStatusFilter(tab.key)}
-            className={`h-10 rounded-xl border-2 px-4 text-xs sm:text-sm font-extrabold transition-colors ${
-              statusFilter === tab.key
-                ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
-                : 'border-[var(--border-subtle)] bg-white text-[var(--text-secondary)] hover:border-[var(--primary)]'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      {/* Bố cục Master–Detail 2 cột trên Desktop (quản lý mượt 20–50 trò chơi) & 2 bước gọn trên Mobile */}
+      <div className="grid grid-cols-1 xl:grid-cols-[360px_minmax(0,1fr)] gap-5 items-start">
+        {/* CỘT TRÁI (MASTER): Bộ lọc + Danh sách trò chơi gọn + Phân trang */}
+        <section
+          aria-label="Danh sách trò chơi của lớp"
+          className={`card-tactile rounded-3xl p-4 space-y-3.5 ${
+            mobileShowDetail && selectedAssignment ? 'hidden xl:block' : 'block'
+          }`}
+        >
+          {/* Tìm tên trò chơi */}
+          <div className="relative">
+            <Search className="h-4 w-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="search"
+              value={gameSearch}
+              onChange={(e) => {
+                setGameSearch(e.target.value);
+                setGamePage(1);
+              }}
+              placeholder="Tìm tên trò chơi hoặc tên lớp..."
+              className="w-full h-10 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] pl-10 pr-3.5 text-sm focus:border-[var(--primary)] focus:outline-none"
+            />
+          </div>
 
-      {/* Lưới Trò chơi của lớp: đều cột 100%, hiển thị ảnh bìa, đổi tên, nhân bản, ẩn, lưu trữ, xóa */}
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 animate-pulse">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="h-64 rounded-3xl bg-[var(--surface-muted)]" />
-          ))}
-        </div>
-      ) : visibleGames.length === 0 ? (
-        <div className="card-tactile rounded-3xl p-8 text-center space-y-3">
-          <p className="text-sm font-bold text-[var(--text-secondary)]">
-            Không có trò chơi nào ở mục này.
-          </p>
-          {statusFilter === 'ACTIVE' && classes.length > 0 && (
-            <button
-              type="button"
-              onClick={openCreateGameModal}
-              className="btn-tactile inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-extrabold text-white"
-            >
-              <Plus className="h-4 w-4" />
-              Tạo trò chơi đầu tiên
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {visibleGames.map((item) => {
-            const selected = item.id === selectedAssignmentId;
-            const cover = item.customCoverUrl || DEFAULT_GAME_COVERS[item.game.key];
-            const badge = STATUS_BADGES[item.status];
-            const isBusy = busyActionId === item.id;
-
-            return (
-              <article
-                key={item.id}
+          {/* 4 tab trạng thái gọn 2x2 */}
+          <div className="grid grid-cols-2 gap-1.5">
+            {(
+              [
+                { key: 'ACTIVE', label: `Đang mở (${countByStatus('ACTIVE')})` },
+                { key: 'HIDDEN', label: `Đang ẩn (${countByStatus('HIDDEN')})` },
+                { key: 'ARCHIVED', label: `Lưu trữ (${countByStatus('ARCHIVED')})` },
+                { key: 'ALL', label: `Tất cả (${assignments.length})` },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
                 onClick={() => {
-                  setSelectedAssignmentId(item.id);
-                  setQuestionSearch('');
+                  setStatusFilter(tab.key);
+                  setGamePage(1);
                 }}
-                className={`cursor-pointer rounded-3xl border-2 bg-white overflow-hidden flex flex-col justify-between transition-all ${
-                  selected
-                    ? 'border-[var(--primary)] ring-4 ring-[var(--primary)]/15 shadow-md'
-                    : 'border-[var(--border-subtle)] hover:border-[var(--primary)]/60 shadow-sm'
+                className={`h-9 rounded-xl border px-2.5 text-xs font-extrabold transition-colors truncate ${
+                  statusFilter === tab.key
+                    ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                    : 'border-[var(--border-subtle)] bg-white text-[var(--text-secondary)] hover:border-[var(--primary)]'
                 }`}
               >
-                <div>
-                  {/* Ảnh bìa trò chơi (do giảng viên tải lên hoặc mặc định theo khung lõi) */}
-                  <div className="relative h-32 w-full bg-[var(--surface-muted)] overflow-hidden">
-                    {cover && (
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Lọc nhanh theo khung lõi trò chơi */}
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              { key: '', label: 'Tất cả lõi' },
+              { key: 'safe_garden', label: 'Bong bóng' },
+              { key: 'egg_picker', label: 'Gắp trứng' },
+              { key: 'care_garden', label: 'Trồng cây' },
+            ].map((eng) => (
+              <button
+                key={eng.key || 'all'}
+                type="button"
+                onClick={() => {
+                  setEngineFilter(eng.key);
+                  setGamePage(1);
+                }}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  engineFilter === eng.key
+                    ? 'bg-[var(--surface-subtle)] text-[var(--primary)] border border-[var(--primary)]/30'
+                    : 'bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {eng.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Danh sách thẻ trò chơi nhỏ gọn */}
+          {loading ? (
+            <div className="space-y-2.5 animate-pulse">
+              {[1, 2, 3, 4].map((n) => (
+                <div key={n} className="h-20 rounded-2xl bg-[var(--surface-muted)]" />
+              ))}
+            </div>
+          ) : visibleGames.length === 0 ? (
+            <div className="rounded-2xl border-2 border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 text-center space-y-2.5">
+              <p className="text-xs font-bold text-[var(--text-secondary)]">
+                Không có trò chơi nào khớp bộ lọc.
+              </p>
+              {statusFilter === 'ACTIVE' && classes.length > 0 && !gameSearch && (
+                <button
+                  type="button"
+                  onClick={openCreateGameModal}
+                  className="btn-tactile inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 text-xs font-extrabold text-white"
+                >
+                  <Plus className="h-4 w-4" />
+                  Tạo trò chơi đầu tiên
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="space-y-2">
+                {pagedGames.map((item) => {
+                  const selected = item.id === selectedAssignmentId;
+                  const cover = item.customCoverUrl || DEFAULT_GAME_COVERS[item.game.key];
+                  const badge = STATUS_BADGES[item.status];
+
+                  return (
+                    <article
+                      key={item.id}
+                      onClick={() => {
+                        setSelectedAssignmentId(item.id);
+                        setQuestionSearch('');
+                        setQuestionPage(1);
+                        setMobileShowDetail(true);
+                      }}
+                      className={`cursor-pointer rounded-2xl border-2 p-2.5 flex items-center gap-3 transition-all ${
+                        selected
+                          ? 'border-[var(--primary)] bg-[var(--surface-subtle)]/75 shadow-sm'
+                          : 'border-[var(--border-subtle)] bg-white hover:border-[var(--primary)]/50'
+                      }`}
+                    >
+                      <div className="relative h-16 w-16 shrink-0 rounded-xl overflow-hidden bg-[var(--surface-muted)] border border-[var(--border-subtle)]">
+                        {cover && (
+                          <img
+                            src={cover}
+                            alt={item.displayTitle}
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+                        {item.timeLimitSeconds && (
+                          <span className="absolute bottom-1 right-1 rounded-md bg-white/95 px-1 py-0.5 text-[9px] font-extrabold text-amber-900 shadow-sm">
+                            {Math.max(1, Math.round(item.timeLimitSeconds / 60))}p
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold">
+                          {item.classroom && (
+                            <span
+                              title={item.classroom.name}
+                              className="max-w-[115px] truncate rounded bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[var(--primary)]"
+                            >
+                              {item.classroom.name}
+                            </span>
+                          )}
+                          <span className={`shrink-0 rounded border px-1.5 py-0.5 ${badge.cls}`}>
+                            {badge.label}
+                          </span>
+                          <span className="ml-auto shrink-0 text-[var(--text-secondary)]">
+                            {item.pack._count.questions} câu
+                          </span>
+                        </div>
+                        <h2
+                          title={item.displayTitle}
+                          className="text-sm font-extrabold text-[var(--text-primary)] line-clamp-2 leading-snug break-words"
+                        >
+                          {item.displayTitle}
+                        </h2>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              <PaginationBar
+                currentPage={safeGamePage}
+                totalItems={visibleGames.length}
+                pageSize={GAMES_PAGE_SIZE}
+                onPageChange={setGamePage}
+                itemLabel="trò chơi"
+                compact
+              />
+            </>
+          )}
+        </section>
+
+        {/* CỘT PHẢI (DETAIL): Thông tin trò chơi + 5 nút thao tác + Toàn bộ câu hỏi */}
+        <section
+          aria-label="Chi tiết trò chơi và danh sách câu hỏi"
+          className={`min-w-0 ${
+            !mobileShowDetail && selectedAssignment ? 'hidden xl:block' : 'block'
+          }`}
+        >
+          {!selectedAssignment ? (
+            <div className="card-tactile rounded-3xl p-10 text-center space-y-2">
+              <Gamepad2 className="h-10 w-10 text-[var(--text-muted)] mx-auto" />
+              <p className="text-base font-extrabold text-[var(--text-primary)]">
+                Chọn một trò chơi ở cột bên trái
+              </p>
+              <p className="text-sm text-[var(--text-secondary)]">
+                Hoặc bấm &ldquo;Tạo trò chơi mới&rdquo; để bắt đầu thiết kế bộ câu hỏi riêng cho
+                lớp.
+              </p>
+            </div>
+          ) : (
+            <div className="card-tactile rounded-3xl overflow-hidden">
+              {/* Nút quay lại danh sách trên màn hình nhỏ (< xl) */}
+              <div className="xl:hidden px-4 pt-3.5 pb-1">
+                <button
+                  type="button"
+                  onClick={() => setMobileShowDetail(false)}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-3 text-xs font-extrabold text-[var(--text-primary)]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Danh sách trò chơi ({visibleGames.length})
+                </button>
+              </div>
+
+              {/* Header Chi tiết Trò chơi đang chọn + 5 nút thao tác rõ ràng */}
+              <div className="p-4 sm:p-5 border-b-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+                  <div className="relative h-24 w-full sm:h-20 sm:w-32 shrink-0 rounded-2xl overflow-hidden bg-[var(--surface-muted)] border border-[var(--border-subtle)]">
+                    {(selectedAssignment.customCoverUrl ||
+                      DEFAULT_GAME_COVERS[selectedAssignment.game.key]) && (
                       <img
-                        src={cover}
-                        alt={item.displayTitle}
+                        src={
+                          selectedAssignment.customCoverUrl ||
+                          DEFAULT_GAME_COVERS[selectedAssignment.game.key]
+                        }
+                        alt={selectedAssignment.displayTitle}
                         className="h-full w-full object-cover"
                       />
                     )}
-                    <span
-                      className={`absolute left-3 top-3 inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold shadow-sm ${badge.cls}`}
-                    >
-                      {badge.label}
-                    </span>
-                    {item.timeLimitSeconds && (
-                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 border border-[var(--accent-amber)] px-2.5 py-0.5 text-[11px] font-extrabold text-amber-900 shadow-sm">
-                        <Clock className="h-3 w-3 text-[var(--accent-amber)]" />
-                        {Math.max(1, Math.round(item.timeLimitSeconds / 60))} phút
-                      </span>
-                    )}
                   </div>
 
-                  <div className="p-4 space-y-1.5">
+                  <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
-                      {item.classroom && (
-                        <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[var(--primary)]">
-                          {item.classroom.name}
+                      <span
+                        className={`inline-flex rounded-full border px-2.5 py-0.5 ${STATUS_BADGES[selectedAssignment.status].cls}`}
+                      >
+                        {STATUS_BADGES[selectedAssignment.status].label}
+                      </span>
+                      {selectedAssignment.classroom && (
+                        <span
+                          title={selectedAssignment.classroom.name}
+                          className="max-w-[180px] truncate rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[var(--primary)]"
+                        >
+                          {selectedAssignment.classroom.name}
                         </span>
                       )}
                       <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[var(--text-secondary)]">
-                        {CORE_ENGINE_LABELS[item.game.key] ?? item.game.name}
+                        {CORE_ENGINE_LABELS[selectedAssignment.game.key] ??
+                          selectedAssignment.game.name}
                       </span>
-                      <span className="ml-auto text-[var(--text-secondary)]">
-                        {item.pack._count.questions} câu
-                      </span>
+                      {selectedAssignment.timeLimitSeconds && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white border border-[var(--accent-amber)] px-2.5 py-0.5 text-amber-900">
+                          <Clock className="h-3 w-3 text-[var(--accent-amber)]" />
+                          {Math.max(1, Math.round(selectedAssignment.timeLimitSeconds / 60))} phút
+                          thi đấu
+                        </span>
+                      )}
                     </div>
-                    <h2 className="text-base font-extrabold text-[var(--text-primary)] line-clamp-1">
-                      {item.displayTitle}
+
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)] break-words leading-snug">
+                      {selectedAssignment.displayTitle}
                     </h2>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      {packDetail?.questions.length ?? selectedAssignment.pack._count.questions} câu
+                      hỏi · {selectedAssignment._count?.sessions ?? 0} lượt chơi
+                    </p>
                   </div>
                 </div>
 
-                {/* Cụm 5 nút thao tác đều gọn, có nhãn chữ rõ ràng cho cả máy tính & máy tính bảng */}
-                <div
-                  onClick={(e) => e.stopPropagation()}
-                  className="px-3 pb-3 pt-2 border-t border-[var(--border-subtle)] grid grid-cols-5 gap-1.5"
-                >
+                {/* Cụm 5 nút thao tác trò chơi rõ nhãn, thẳng hàng, dùng tốt cả chuột & cảm ứng */}
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                   <button
                     type="button"
-                    disabled={isBusy}
-                    onClick={() => openEditGameModal(item)}
+                    disabled={busyActionId === selectedAssignment.id}
+                    onClick={() => openEditGameModal(selectedAssignment)}
                     aria-label="Sửa trò chơi"
-                    title="Đổi tên, ảnh bìa, thời gian"
-                    className="inline-flex flex-col min-h-12 items-center justify-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1 text-[10px] font-bold text-[var(--text-primary)] hover:border-[var(--primary)]"
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-2.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--primary)]"
                   >
-                    <Pencil className="h-3.5 w-3.5" />
+                    <Pencil className="h-3.5 w-3.5 shrink-0" />
                     <span>Sửa</span>
                   </button>
                   <button
                     type="button"
-                    disabled={isBusy}
-                    onClick={() => void handleDuplicateGame(item)}
+                    disabled={busyActionId === selectedAssignment.id}
+                    onClick={() => void handleDuplicateGame(selectedAssignment)}
                     aria-label="Nhân bản"
-                    title="Nhân bản thành trò chơi mới"
-                    className="inline-flex flex-col min-h-12 items-center justify-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1 text-[10px] font-bold text-[var(--primary)] hover:border-[var(--primary)]"
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-2.5 text-xs font-bold text-[var(--primary)] hover:border-[var(--primary)]"
                   >
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="h-3.5 w-3.5 shrink-0" />
                     <span>Nhân bản</span>
                   </button>
                   <button
                     type="button"
-                    disabled={isBusy}
+                    disabled={busyActionId === selectedAssignment.id}
                     onClick={() =>
                       void handleChangeGameStatus(
-                        item,
-                        item.status === 'HIDDEN' ? 'ACTIVE' : 'HIDDEN',
+                        selectedAssignment,
+                        selectedAssignment.status === 'HIDDEN' ? 'ACTIVE' : 'HIDDEN',
                       )
                     }
-                    aria-label={item.status === 'HIDDEN' ? 'Hiện' : 'Ẩn'}
-                    title={item.status === 'HIDDEN' ? 'Hiện cho trẻ chơi' : 'Tạm ẩn khỏi trẻ'}
-                    className="inline-flex flex-col min-h-12 items-center justify-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1 text-[10px] font-bold text-amber-700 hover:border-[var(--accent-amber)]"
+                    aria-label={selectedAssignment.status === 'HIDDEN' ? 'Hiện' : 'Ẩn'}
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-2.5 text-xs font-bold text-amber-700 hover:border-[var(--accent-amber)]"
                   >
-                    {item.status === 'HIDDEN' ? (
-                      <Eye className="h-3.5 w-3.5" />
+                    {selectedAssignment.status === 'HIDDEN' ? (
+                      <Eye className="h-3.5 w-3.5 shrink-0" />
                     ) : (
-                      <EyeOff className="h-3.5 w-3.5" />
+                      <EyeOff className="h-3.5 w-3.5 shrink-0" />
                     )}
-                    <span>{item.status === 'HIDDEN' ? 'Hiện' : 'Ẩn'}</span>
+                    <span>{selectedAssignment.status === 'HIDDEN' ? 'Hiện' : 'Ẩn'}</span>
                   </button>
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() =>
-                      void handleChangeGameStatus(
-                        item,
-                        item.status === 'ARCHIVED' ? 'ACTIVE' : 'ARCHIVED',
-                      )
-                    }
-                    aria-label={item.status === 'ARCHIVED' ? 'Khôi phục' : 'Lưu trữ'}
-                    title={
-                      item.status === 'ARCHIVED'
-                        ? 'Khôi phục từ lưu trữ'
-                        : 'Lưu trữ (giữ lại thành tích)'
-                    }
-                    className="inline-flex flex-col min-h-12 items-center justify-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1 text-[10px] font-bold text-[var(--text-secondary)] hover:border-[var(--primary)]"
-                  >
-                    {item.status === 'ARCHIVED' ? (
-                      <ArchiveRestore className="h-3.5 w-3.5" />
-                    ) : (
-                      <Archive className="h-3.5 w-3.5" />
-                    )}
-                    <span>{item.status === 'ARCHIVED' ? 'Mở lại' : 'Lưu trữ'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isBusy}
-                    onClick={() => void handleDeleteGame(item)}
-                    aria-label="Xóa"
-                    title="Xóa trò chơi"
-                    className="inline-flex flex-col min-h-12 items-center justify-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1 text-[10px] font-bold text-[var(--status-danger)] hover:border-[var(--status-danger)]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Xóa</span>
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Khung Quản lý câu hỏi của đúng trò chơi đang chọn */}
-      {selectedAssignment && (
-        <section className="card-tactile rounded-3xl overflow-hidden">
-          <div className="p-4 sm:p-5 border-b-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                  Câu hỏi của trò: {selectedAssignment.displayTitle}
-                </h2>
-                <p className="text-xs text-[var(--text-secondary)]">
-                  {selectedAssignment.classroom?.name} ·{' '}
-                  {CORE_ENGINE_LABELS[selectedAssignment.game.key] ?? selectedAssignment.game.name}{' '}
-                  · {packDetail?.questions.length ?? selectedAssignment.pack._count.questions} câu
-                  hỏi
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              <div className="relative flex-1 max-w-md">
-                <Search className="h-4 w-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="search"
-                  value={questionSearch}
-                  onChange={(e) => setQuestionSearch(e.target.value)}
-                  placeholder="Tìm nhanh theo số câu hoặc nội dung..."
-                  className="w-full h-11 rounded-xl border-2 border-[var(--border-subtle)] bg-white pl-10 pr-4 text-sm focus:border-[var(--primary)] focus:outline-none"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
-                {canEditSelectedPack ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setImportPreview(null);
-                        setShowImportModal(true);
-                      }}
-                      className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-4 text-xs sm:text-sm font-bold text-[var(--text-primary)] hover:border-[var(--primary)] whitespace-nowrap"
-                    >
-                      <FileSpreadsheet className="h-4 w-4 text-[var(--accent-amber)] shrink-0" />
-                      Import Excel/CSV
-                    </button>
-                    <button
-                      type="button"
-                      onClick={openCreateQuestionModal}
-                      className="btn-tactile inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 text-xs sm:text-sm font-extrabold text-white whitespace-nowrap"
-                    >
-                      <Plus className="h-4 w-4 shrink-0" />
-                      Thêm câu hỏi
-                    </button>
-                  </>
-                ) : (
                   <button
                     type="button"
                     disabled={busyActionId === selectedAssignment.id}
-                    onClick={() => void handleUnlockPackForEditing(selectedAssignment)}
-                    className="col-span-2 btn-tactile inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-xs sm:text-sm font-extrabold text-white whitespace-nowrap"
+                    onClick={() =>
+                      void handleChangeGameStatus(
+                        selectedAssignment,
+                        selectedAssignment.status === 'ARCHIVED' ? 'ACTIVE' : 'ARCHIVED',
+                      )
+                    }
+                    aria-label={selectedAssignment.status === 'ARCHIVED' ? 'Khôi phục' : 'Lưu trữ'}
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-2.5 text-xs font-bold text-[var(--text-secondary)] hover:border-[var(--primary)]"
                   >
-                    <Copy className="h-4 w-4 shrink-0" />
-                    Mở khóa chỉnh sửa câu hỏi riêng cho trò này
+                    {selectedAssignment.status === 'ARCHIVED' ? (
+                      <ArchiveRestore className="h-3.5 w-3.5 shrink-0" />
+                    ) : (
+                      <Archive className="h-3.5 w-3.5 shrink-0" />
+                    )}
+                    <span>{selectedAssignment.status === 'ARCHIVED' ? 'Mở lại' : 'Lưu trữ'}</span>
                   </button>
-                )}
-              </div>
-            </div>
-          </div>
+                  <button
+                    type="button"
+                    disabled={busyActionId === selectedAssignment.id}
+                    onClick={() => void handleDeleteGame(selectedAssignment)}
+                    aria-label="Xóa"
+                    className="col-span-2 sm:col-span-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-white px-2.5 text-xs font-bold text-[var(--status-danger)] hover:border-[var(--status-danger)]"
+                  >
+                    <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                    <span>Xóa</span>
+                  </button>
+                </div>
 
-          {detailLoading ? (
-            <div className="p-6 space-y-3 animate-pulse">
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="h-24 rounded-2xl bg-[var(--surface-muted)]" />
-              ))}
-            </div>
-          ) : !packDetail || packDetail.questions.length === 0 ? (
-            <div className="p-10 text-center space-y-3">
-              <p className="text-sm font-bold text-[var(--text-secondary)]">
-                Trò chơi này chưa có câu hỏi nào.
-              </p>
-              {canEditSelectedPack && (
-                <button
-                  type="button"
-                  onClick={openCreateQuestionModal}
-                  className="btn-tactile inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-extrabold text-white"
-                >
-                  <Plus className="h-4 w-4" />
-                  Tạo câu hỏi đầu tiên
-                </button>
-              )}
-            </div>
-          ) : filteredQuestions.length === 0 ? (
-            <div className="p-10 text-center text-sm font-semibold text-[var(--text-secondary)]">
-              Không tìm thấy câu hỏi nào khớp &ldquo;{questionSearch}&rdquo;.
-            </div>
-          ) : (
-            <div className="divide-y divide-[var(--border-subtle)]">
-              {filteredQuestions.map((q) => (
-                <div key={q.id} className="p-4 sm:p-5 space-y-3 hover:bg-[var(--bg-canvas)]/50">
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                    <div className="flex items-start gap-2.5 flex-1 min-w-0">
-                      <span className="inline-flex h-7 min-w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-subtle)] px-2 text-xs font-extrabold text-[var(--primary)] mt-0.5">
-                        #{q.orderIndex}
-                      </span>
-                      <p className="font-bold text-sm sm:text-base leading-snug text-[var(--text-primary)]">
-                        {q.promptText}
-                      </p>
-                    </div>
+                {/* Thanh tìm câu hỏi + Thêm / Import */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-[var(--border-subtle)]">
+                  <div className="relative flex-1">
+                    <Search className="h-4 w-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="search"
+                      value={questionSearch}
+                      onChange={(e) => {
+                        setQuestionSearch(e.target.value);
+                        setQuestionPage(1);
+                      }}
+                      placeholder="Tìm nhanh theo số câu hoặc nội dung..."
+                      className="w-full h-10 rounded-xl border-2 border-[var(--border-subtle)] bg-white pl-10 pr-4 text-sm focus:border-[var(--primary)] focus:outline-none"
+                    />
+                  </div>
 
-                    <div className="flex items-center gap-2 shrink-0 self-end sm:self-start">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {canEditSelectedPack ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setImportPreview(null);
+                            setShowImportModal(true);
+                          }}
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--primary)] whitespace-nowrap"
+                        >
+                          <FileSpreadsheet className="h-4 w-4 text-[var(--accent-amber)] shrink-0" />
+                          Import Excel/CSV
+                        </button>
+                        <button
+                          type="button"
+                          onClick={openCreateQuestionModal}
+                          className="btn-tactile inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 text-xs font-extrabold text-white whitespace-nowrap"
+                        >
+                          <Plus className="h-4 w-4 shrink-0" />
+                          Thêm câu hỏi
+                        </button>
+                      </>
+                    ) : (
                       <button
                         type="button"
-                        onClick={() => audioManager.speak(q.promptText, q.audioUrl)}
-                        aria-label={`Nghe câu hỏi #${q.orderIndex}`}
-                        title="Nghe đọc câu hỏi"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[var(--border-subtle)] bg-white text-[var(--accent-amber)] hover:border-[var(--accent-amber)]"
+                        disabled={busyActionId === selectedAssignment.id}
+                        onClick={() => void handleUnlockPackForEditing(selectedAssignment)}
+                        className="btn-tactile inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 text-xs font-extrabold text-white"
                       >
-                        <Volume2 className="h-4 w-4" />
+                        <Copy className="h-4 w-4 shrink-0" />
+                        Mở khóa chỉnh sửa câu hỏi riêng cho trò này
                       </button>
-                      {canEditSelectedPack && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => openEditQuestionModal(q)}
-                            className="inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--primary)]"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                            Sửa
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleDeleteQuestion(q)}
-                            aria-label={`Xóa câu hỏi #${q.orderIndex}`}
-                            title="Xóa câu hỏi"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[var(--border-subtle)] bg-white text-[var(--text-secondary)] hover:border-[var(--status-danger)] hover:text-[var(--status-danger)]"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </>
-                      )}
-                    </div>
+                    )}
                   </div>
+                </div>
+              </div>
 
-                  {/* 3 cột đáp án A / B / C thẳng tắp */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:pl-11">
-                    {q.optionsJson.map((opt) => {
-                      const isRight = opt.key === q.correctKey;
-                      return (
-                        <div
-                          key={opt.key}
-                          className={`flex items-start gap-2 rounded-xl px-3 py-2 text-xs font-bold border ${
-                            isRight
-                              ? 'border-[var(--primary)] bg-[var(--status-success-soft)] text-[var(--primary)]'
-                              : 'border-[var(--border-subtle)] bg-white text-[var(--text-secondary)]'
-                          }`}
-                        >
-                          <span
-                            className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold ${
-                              isRight
-                                ? 'bg-[var(--primary)] text-white'
-                                : 'bg-[var(--surface-muted)] text-[var(--text-secondary)]'
-                            }`}
-                          >
-                            {opt.key}
-                          </span>
-                          <span className="leading-snug">{opt.text}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {(q.promptImageUrl || q.audioUrl) && (
-                    <div className="flex flex-wrap items-center gap-2 sm:pl-11 text-xs font-semibold text-[var(--text-secondary)]">
-                      {q.promptImageUrl && (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-sky-700">
-                          <ImageIcon className="h-3.5 w-3.5" />
-                          Có ảnh minh họa
-                        </span>
-                      )}
-                      {q.audioUrl && (
-                        <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-amber-800">
-                          <Music className="h-3.5 w-3.5" />
-                          Có giọng đọc thu sẵn
-                        </span>
-                      )}
-                    </div>
+              {/* Danh sách câu hỏi có phân trang */}
+              {detailLoading ? (
+                <div className="p-6 space-y-3 animate-pulse">
+                  {[1, 2, 3].map((n) => (
+                    <div key={n} className="h-24 rounded-2xl bg-[var(--surface-muted)]" />
+                  ))}
+                </div>
+              ) : !packDetail || packDetail.questions.length === 0 ? (
+                <div className="p-10 text-center space-y-3">
+                  <p className="text-sm font-bold text-[var(--text-secondary)]">
+                    Trò chơi này chưa có câu hỏi nào.
+                  </p>
+                  {canEditSelectedPack && (
+                    <button
+                      type="button"
+                      onClick={openCreateQuestionModal}
+                      className="btn-tactile inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-extrabold text-white"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Tạo câu hỏi đầu tiên
+                    </button>
                   )}
                 </div>
-              ))}
+              ) : filteredQuestions.length === 0 ? (
+                <div className="p-10 text-center text-sm font-semibold text-[var(--text-secondary)]">
+                  Không tìm thấy câu hỏi nào khớp &ldquo;{questionSearch}&rdquo;.
+                </div>
+              ) : (
+                <>
+                  <div className="divide-y divide-[var(--border-subtle)]">
+                    {pagedQuestions.map((q) => (
+                      <div
+                        key={q.id}
+                        className="p-4 sm:p-5 space-y-3 hover:bg-[var(--bg-canvas)]/50"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                          <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                            <span className="inline-flex h-7 min-w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--surface-subtle)] px-2 text-xs font-extrabold text-[var(--primary)] mt-0.5">
+                              #{q.orderIndex}
+                            </span>
+                            <p className="font-bold text-sm sm:text-base leading-snug text-[var(--text-primary)] break-words">
+                              {q.promptText}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0 self-end sm:self-start">
+                            <button
+                              type="button"
+                              onClick={() => audioManager.speak(q.promptText, q.audioUrl)}
+                              aria-label={`Nghe câu hỏi #${q.orderIndex}`}
+                              title="Nghe đọc câu hỏi"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[var(--border-subtle)] bg-white text-[var(--accent-amber)] hover:border-[var(--accent-amber)]"
+                            >
+                              <Volume2 className="h-4 w-4" />
+                            </button>
+                            {canEditSelectedPack && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => openEditQuestionModal(q)}
+                                  className="inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--primary)]"
+                                >
+                                  <Pencil className="h-3.5 w-3.5" />
+                                  Sửa
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => void handleDeleteQuestion(q)}
+                                  aria-label={`Xóa câu hỏi #${q.orderIndex}`}
+                                  title="Xóa câu hỏi"
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-2 border-[var(--border-subtle)] bg-white text-[var(--text-secondary)] hover:border-[var(--status-danger)] hover:text-[var(--status-danger)]"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* 3 cột đáp án A / B / C thẳng tắp, tự xuống dòng sạch nếu dài */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:pl-11">
+                          {q.optionsJson.map((opt) => {
+                            const isRight = opt.key === q.correctKey;
+                            return (
+                              <div
+                                key={opt.key}
+                                className={`flex items-start gap-2 rounded-xl px-3 py-2 text-xs font-bold border min-w-0 ${
+                                  isRight
+                                    ? 'border-[var(--primary)] bg-[var(--status-success-soft)] text-[var(--primary)]'
+                                    : 'border-[var(--border-subtle)] bg-white text-[var(--text-secondary)]'
+                                }`}
+                              >
+                                <span
+                                  className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                                    isRight
+                                      ? 'bg-[var(--primary)] text-white'
+                                      : 'bg-[var(--surface-muted)] text-[var(--text-secondary)]'
+                                  }`}
+                                >
+                                  {opt.key}
+                                </span>
+                                <span className="leading-snug break-words min-w-0">{opt.text}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {(q.promptImageUrl || q.audioUrl) && (
+                          <div className="flex flex-wrap items-center gap-2 sm:pl-11 text-xs font-semibold text-[var(--text-secondary)]">
+                            {q.promptImageUrl && (
+                              <span className="inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-sky-700">
+                                <ImageIcon className="h-3.5 w-3.5" />
+                                Có ảnh minh họa
+                              </span>
+                            )}
+                            {q.audioUrl && (
+                              <span className="inline-flex items-center gap-1 rounded-lg bg-amber-50 px-2.5 py-1 text-amber-800">
+                                <Music className="h-3.5 w-3.5" />
+                                Có giọng đọc thu sẵn
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="px-4 sm:px-5 pb-4 border-t border-[var(--border-subtle)]">
+                    <PaginationBar
+                      currentPage={safeQuestionPage}
+                      totalItems={filteredQuestions.length}
+                      pageSize={QUESTIONS_PAGE_SIZE}
+                      onPageChange={setQuestionPage}
+                      itemLabel="câu hỏi"
+                    />
+                  </div>
+                </>
+              )}
             </div>
           )}
         </section>
-      )}
+      </div>
 
       {/* Modal Tạo / Chỉnh sửa Trò chơi của lớp */}
       {showGameModal && (

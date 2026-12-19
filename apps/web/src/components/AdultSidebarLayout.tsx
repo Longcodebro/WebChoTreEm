@@ -109,11 +109,19 @@ export function AdultSidebarLayout({
 
         {/* Thông tin người dùng & đăng xuất ghim đáy sidebar trên Desktop */}
         <div className="hidden lg:flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 mt-4">
-          <div className="min-w-0">
-            <p className="text-xs font-extrabold text-[var(--text-primary)] truncate">
+          <div className="min-w-0 flex-1">
+            <p
+              title={user?.fullName ?? undefined}
+              className="text-xs font-extrabold text-[var(--text-primary)] truncate"
+            >
               {user?.fullName}
             </p>
-            <p className="text-[11px] text-[var(--text-secondary)] truncate">{user?.email}</p>
+            <p
+              title={user?.email ?? undefined}
+              className="text-[11px] text-[var(--text-secondary)] truncate"
+            >
+              {user?.email}
+            </p>
           </div>
           <button
             type="button"

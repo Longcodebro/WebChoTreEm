@@ -1,5 +1,7 @@
 import {
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Heart,
   KeyRound,
@@ -59,11 +61,14 @@ function GardenIcon({ iconKey }: { iconKey: string }) {
   return <Sparkles className="h-5 w-5 text-[var(--text-muted)]" />;
 }
 
+const CHILD_GAMES_PER_PAGE = 6;
+
 export function PlayHubPage() {
   const navigate = useNavigate();
   const { user, exitChildMode, logout } = useAuth();
 
   const [hub, setHub] = useState<PlayHubResponse | null>(null);
+  const [gardenPage, setGardenPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showExitPinModal, setShowExitPinModal] = useState(false);
@@ -123,13 +128,16 @@ export function PlayHubPage() {
 
           <div className="flex items-center gap-2 shrink-0">
             {hub && (
-              <span className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[var(--surface-subtle)] border border-[var(--border-subtle)] px-3.5 py-1.5 text-sm font-bold text-[var(--primary)]">
+              <span
+                title={hub.child.displayName}
+                className="hidden sm:inline-flex items-center gap-2 max-w-[200px] rounded-full bg-[var(--surface-subtle)] border border-[var(--border-subtle)] px-3.5 py-1.5 text-sm font-bold text-[var(--primary)]"
+              >
                 <span
-                  className={`inline-flex h-7 w-7 items-center justify-center rounded-full ${childAvatar.bgClass} ${childAvatar.textClass}`}
+                  className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${childAvatar.bgClass} ${childAvatar.textClass}`}
                 >
                   <ChildAvatarIcon className="h-4 w-4" />
                 </span>
-                {hub.child.displayName}
+                <span className="truncate">{hub.child.displayName}</span>
               </span>
             )}
 
@@ -163,8 +171,8 @@ export function PlayHubPage() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 py-6 sm:py-8 space-y-7">
         {/* Hero ấm áp gọn chữ, ưu tiên nút loa giọng nói + hình bạn nhỏ */}
         <section className="rounded-3xl bg-[var(--surface-hero)] border-2 border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="space-y-4 text-center sm:text-left">
-            <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight text-[var(--text-primary)]">
+          <div className="space-y-4 text-center sm:text-left min-w-0 flex-1">
+            <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight text-[var(--text-primary)] break-words">
               Chào {hub?.child.displayName ?? 'bé'}! Chọn vườn chơi nhé!
             </h1>
             <button
@@ -219,110 +227,190 @@ export function PlayHubPage() {
               Cô giáo chưa giao khu vườn nào cho lớp của bé.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {activeGardens.map((garden) => {
-                const ratio = garden.answeredCount / Math.max(1, garden.totalQuestions);
-                const filledStars = Math.round(ratio * 5);
-                const thumb = garden.coverUrl || GARDEN_THUMBNAILS[garden.key];
-                const iconBg =
-                  garden.iconKey === 'shield'
-                    ? 'bg-sky-100'
-                    : garden.iconKey === 'kite'
-                      ? 'bg-amber-100'
-                      : 'bg-emerald-100';
+            (() => {
+              const totalGardenPages = Math.max(
+                1,
+                Math.ceil(activeGardens.length / CHILD_GAMES_PER_PAGE),
+              );
+              const safePage = Math.min(gardenPage, totalGardenPages);
+              const pagedGardens = activeGardens.slice(
+                (safePage - 1) * CHILD_GAMES_PER_PAGE,
+                safePage * CHILD_GAMES_PER_PAGE,
+              );
 
-                const openGarden = () => {
-                  audioManager.playPop();
-                  navigate(`/play/game/${garden.assignmentId}`);
-                };
+              return (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {pagedGardens.map((garden) => {
+                      const ratio = garden.answeredCount / Math.max(1, garden.totalQuestions);
+                      const filledStars = Math.round(ratio * 5);
+                      const thumb = garden.coverUrl || GARDEN_THUMBNAILS[garden.key];
+                      const iconBg =
+                        garden.iconKey === 'shield'
+                          ? 'bg-sky-100'
+                          : garden.iconKey === 'kite'
+                            ? 'bg-amber-100'
+                            : 'bg-emerald-100';
 
-                return (
-                  <article
-                    key={garden.assignmentId ?? garden.gameId}
-                    className="card-tactile card-tactile-interactive relative rounded-3xl overflow-hidden flex flex-col justify-between"
-                  >
-                    {/* Nút loa >= 48x48px tách riêng để bé nghe tên trò chơi không bị vào nhầm */}
-                    <button
-                      type="button"
-                      aria-label={`Nghe tên ${garden.name}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        audioManager.speak(`${garden.name}. ${garden.subtitle}`);
-                      }}
-                      className="absolute right-3 top-3 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-[var(--accent-amber)] shadow-md hover:scale-105"
-                    >
-                      <Volume2 className="h-5 w-5" />
-                    </button>
+                      const openGarden = () => {
+                        audioManager.playPop();
+                        navigate(`/play/game/${garden.assignmentId}`);
+                      };
 
-                    <div onClick={openGarden} className="cursor-pointer">
-                      {/* Ảnh minh họa: ưu tiên ảnh bìa do giáo viên tải lên, fallback ảnh vẽ tay chuẩn */}
-                      <div className="relative h-44 w-full overflow-hidden bg-[var(--surface-muted)]">
-                        {thumb && (
-                          <img
-                            src={thumb}
-                            alt={garden.name}
-                            className="h-full w-full object-cover"
-                          />
-                        )}
-                        <span
-                          className={`absolute left-3 top-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl shadow-sm ${iconBg}`}
+                      return (
+                        <article
+                          key={garden.assignmentId ?? garden.gameId}
+                          className="card-tactile card-tactile-interactive relative rounded-3xl overflow-hidden flex flex-col justify-between"
                         >
-                          <GardenIcon iconKey={garden.iconKey} />
-                        </span>
-                        {garden.timeLimitSeconds && (
-                          <span className="absolute left-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-white/95 border border-[var(--accent-amber)] px-3 py-1 text-xs font-extrabold text-amber-900 shadow-sm">
-                            <Clock className="h-3.5 w-3.5 text-[var(--accent-amber)]" />
-                            {Math.max(1, Math.round(garden.timeLimitSeconds / 60))} phút thi đấu
-                          </span>
-                        )}
-                      </div>
+                          {/* Nút loa >= 48x48px tách riêng để bé nghe tên trò chơi không bị vào nhầm */}
+                          <button
+                            type="button"
+                            aria-label={`Nghe tên ${garden.name}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              audioManager.speak(`${garden.name}. ${garden.subtitle}`);
+                            }}
+                            className="absolute right-3 top-3 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-[var(--accent-amber)] shadow-md hover:scale-105"
+                          >
+                            <Volume2 className="h-5 w-5" />
+                          </button>
 
-                      <div className="p-5 pb-3">
-                        <h3 className="text-xl font-extrabold text-[var(--text-primary)] mb-3 text-center">
-                          {garden.name}
-                        </h3>
+                          <div onClick={openGarden} className="cursor-pointer">
+                            {/* Ảnh minh họa: ưu tiên ảnh bìa do giáo viên tải lên, fallback ảnh vẽ tay chuẩn */}
+                            <div className="relative h-44 w-full overflow-hidden bg-[var(--surface-muted)]">
+                              {thumb && (
+                                <img
+                                  src={thumb}
+                                  alt={garden.name}
+                                  className="h-full w-full object-cover"
+                                />
+                              )}
+                              <span
+                                className={`absolute left-3 top-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl shadow-sm ${iconBg}`}
+                              >
+                                <GardenIcon iconKey={garden.iconKey} />
+                              </span>
+                              {garden.timeLimitSeconds && (
+                                <span className="absolute left-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-white/95 border border-[var(--accent-amber)] px-3 py-1 text-xs font-extrabold text-amber-900 shadow-sm">
+                                  <Clock className="h-3.5 w-3.5 text-[var(--accent-amber)]" />
+                                  {Math.max(1, Math.round(garden.timeLimitSeconds / 60))} phút thi
+                                  đấu
+                                </span>
+                              )}
+                            </div>
 
-                        {/* 5 ngôi sao tiến độ trực quan thay cho chữ số 1 / 30 */}
-                        <div
-                          className="flex items-center justify-center gap-1.5 mb-2"
-                          aria-label={`Đã hoàn thành ${garden.answeredCount} trên ${garden.totalQuestions} câu`}
-                        >
-                          {[0, 1, 2, 3, 4].map((starIdx) => {
-                            const lit =
-                              starIdx < filledStars || (starIdx === 0 && garden.answeredCount > 0);
-                            return (
-                              <Star
-                                key={starIdx}
-                                className={`h-6 w-6 ${
-                                  lit
-                                    ? 'fill-[var(--accent-amber)] text-[var(--accent-amber)]'
-                                    : 'text-[var(--border-subtle)] fill-[var(--surface-muted)]'
-                                }`}
-                              />
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
+                            <div className="p-5 pb-3">
+                              <h3
+                                title={garden.name}
+                                className="text-xl font-extrabold text-[var(--text-primary)] mb-3 text-center line-clamp-2 min-h-[3.5rem] break-words leading-snug"
+                              >
+                                {garden.name}
+                              </h3>
 
-                    <div className="px-5 pb-5">
+                              {/* 5 ngôi sao tiến độ trực quan thay cho chữ số 1 / 30 */}
+                              <div
+                                className="flex items-center justify-center gap-1.5 mb-2"
+                                aria-label={`Đã hoàn thành ${garden.answeredCount} trên ${garden.totalQuestions} câu`}
+                              >
+                                {[0, 1, 2, 3, 4].map((starIdx) => {
+                                  const lit =
+                                    starIdx < filledStars ||
+                                    (starIdx === 0 && garden.answeredCount > 0);
+                                  return (
+                                    <Star
+                                      key={starIdx}
+                                      className={`h-6 w-6 ${
+                                        lit
+                                          ? 'fill-[var(--accent-amber)] text-[var(--accent-amber)]'
+                                          : 'text-[var(--border-subtle)] fill-[var(--surface-muted)]'
+                                      }`}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="px-5 pb-5">
+                            <button
+                              type="button"
+                              onClick={openGarden}
+                              className="btn-tactile inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--primary)] text-lg font-extrabold text-white"
+                            >
+                              <Play className="h-5 w-5 fill-white" />
+                              {garden.totalQuestions > 0 &&
+                              garden.answeredCount >= garden.totalQuestions
+                                ? 'Chơi lại'
+                                : garden.answeredCount > 0
+                                  ? 'Chơi tiếp'
+                                  : 'Chơi ngay'}
+                            </button>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+
+                  {/* Chuyển trang lớn >= 56px trực quan bằng mũi tên + chấm tròn khi lớp có > 6 trò chơi */}
+                  {totalGardenPages > 1 && (
+                    <div className="flex items-center justify-center gap-4 pt-1">
                       <button
                         type="button"
-                        onClick={openGarden}
-                        className="btn-tactile inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[var(--primary)] text-lg font-extrabold text-white"
+                        disabled={safePage <= 1}
+                        onClick={() => {
+                          audioManager.playPop();
+                          setGardenPage(safePage - 1);
+                        }}
+                        aria-label="Trang trước"
+                        className="card-tactile card-tactile-interactive inline-flex h-14 min-w-14 items-center justify-center gap-1.5 rounded-full px-5 text-base font-extrabold text-[var(--primary)] disabled:opacity-35 disabled:pointer-events-none"
                       >
-                        <Play className="h-5 w-5 fill-white" />
-                        {garden.answeredCount >= garden.totalQuestions
-                          ? 'Chơi lại'
-                          : garden.answeredCount > 0
-                            ? 'Chơi tiếp'
-                            : 'Chơi ngay'}
+                        <ChevronLeft className="h-6 w-6" />
+                        <span className="hidden sm:inline">Trang trước</span>
+                      </button>
+
+                      <div
+                        className="flex items-center gap-2"
+                        aria-label={`Trang ${safePage} trên ${totalGardenPages}`}
+                      >
+                        {Array.from({ length: totalGardenPages }).map((_, idx) => {
+                          const p = idx + 1;
+                          return (
+                            <button
+                              key={p}
+                              type="button"
+                              aria-label={`Đến trang ${p}`}
+                              onClick={() => {
+                                audioManager.playPop();
+                                setGardenPage(p);
+                              }}
+                              className={`h-4 rounded-full transition-all ${
+                                p === safePage
+                                  ? 'w-10 bg-[var(--primary)]'
+                                  : 'w-4 bg-[var(--border-strong)] hover:bg-[var(--primary)]/50'
+                              }`}
+                            />
+                          );
+                        })}
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={safePage >= totalGardenPages}
+                        onClick={() => {
+                          audioManager.playPop();
+                          setGardenPage(safePage + 1);
+                        }}
+                        aria-label="Trang sau"
+                        className="card-tactile card-tactile-interactive inline-flex h-14 min-w-14 items-center justify-center gap-1.5 rounded-full px-5 text-base font-extrabold text-[var(--primary)] disabled:opacity-35 disabled:pointer-events-none"
+                      >
+                        <span className="hidden sm:inline">Trang sau</span>
+                        <ChevronRight className="h-6 w-6" />
                       </button>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
+                  )}
+                </div>
+              );
+            })()
           )}
 
           {/* Các khu vườn sắp mở gọn gàng */}

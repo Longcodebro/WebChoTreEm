@@ -1,4 +1,16 @@
-import { ArrowRight, Delete, KeyRound, Lock, Sparkles, Sun, Volume2, X } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Delete,
+  KeyRound,
+  Lock,
+  Search,
+  Sparkles,
+  Sun,
+  Volume2,
+  X,
+} from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../core/api';
@@ -20,6 +32,8 @@ interface LookupClassResponse {
   children: LookupChild[];
 }
 
+const CHILD_CARDS_PER_PAGE = 9;
+
 export function ChildJoinPage() {
   const navigate = useNavigate();
   const { loginChild } = useAuth();
@@ -28,6 +42,8 @@ export function ChildJoinPage() {
   const [joinCode, setJoinCode] = useState(import.meta.env.DEV ? 'LA8K2M' : '');
   const [classData, setClassData] = useState<LookupClassResponse | null>(null);
   const [selectedChild, setSelectedChild] = useState<LookupChild | null>(null);
+  const [childSearch, setChildSearch] = useState('');
+  const [childPage, setChildPage] = useState(1);
   const [pin, setPin] = useState('');
   const [iconSeq, setIconSeq] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
@@ -45,6 +61,8 @@ export function ChildJoinPage() {
       });
       setClassData(data);
       setSelectedChild(null);
+      setChildSearch('');
+      setChildPage(1);
       setPin('');
       setIconSeq([]);
       audioManager.speak(
@@ -227,75 +245,157 @@ export function ChildJoinPage() {
                 Lớp này chưa có hồ sơ bé nào. Nhờ Quản trị viên thêm bé vào lớp trước nhé.
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 mb-6">
-                {classData.children.map((child) => {
-                  const active = selectedChild?.childId === child.childId;
-                  const avatar = resolveChildAvatar(child.avatarKey);
-                  const AvatarIcon = avatar.Icon;
+              (() => {
+                const filteredChildren = classData.children.filter((c) => {
+                  const kw = childSearch.trim().toLowerCase();
+                  if (!kw) return true;
+                  return c.displayName.toLowerCase().includes(kw);
+                });
+                const totalChildPages = Math.max(
+                  1,
+                  Math.ceil(filteredChildren.length / CHILD_CARDS_PER_PAGE),
+                );
+                const safeChildPage = Math.min(childPage, totalChildPages);
+                const pagedChildren = filteredChildren.slice(
+                  (safeChildPage - 1) * CHILD_CARDS_PER_PAGE,
+                  safeChildPage * CHILD_CARDS_PER_PAGE,
+                );
 
-                  return (
-                    <div
-                      key={child.childId}
-                      className={`relative rounded-3xl border-2 transition-all ${
-                        active
-                          ? 'border-[var(--primary)] bg-[var(--status-success-soft)] shadow-[0_3px_0_var(--primary)]'
-                          : 'card-tactile card-tactile-interactive'
-                      }`}
-                    >
-                      {/* Nút loa riêng giúp bé chưa biết đọc nghe tên thẻ trước khi chọn */}
-                      <button
-                        type="button"
-                        aria-label={`Nghe tên ${child.displayName}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          audioManager.speak(`${child.displayName}, bạn ${avatar.label}`);
-                        }}
-                        className="absolute right-2 top-2 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/95 border border-[var(--border-subtle)] text-[var(--accent-amber)] shadow-sm hover:scale-105"
-                      >
-                        <Volume2 className="h-5 w-5" />
-                      </button>
+                return (
+                  <div className="space-y-4 mb-6">
+                    {/* Khi lớp đông (> 9 bé), thêm ô tìm nhanh cho cô giáo gõ hỗ trợ bé */}
+                    {classData.children.length > CHILD_CARDS_PER_PAGE && (
+                      <div className="relative max-w-xs">
+                        <Search className="h-4 w-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="search"
+                          value={childSearch}
+                          onChange={(e) => {
+                            setChildSearch(e.target.value);
+                            setChildPage(1);
+                          }}
+                          placeholder={`Tìm tên bé (${classData.children.length} bé)...`}
+                          className="w-full h-11 rounded-full border-2 border-[var(--border-subtle)] bg-white pl-10 pr-4 text-sm focus:border-[var(--primary)] focus:outline-none"
+                        />
+                      </div>
+                    )}
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedChild(child);
-                          setPin('');
-                          setIconSeq([]);
-                          setError(null);
-                          audioManager.playPop();
-                          if (child.pinType === 'NONE') {
-                            void handleEnterGarden(child);
-                          } else if (child.pinType === 'ICON_SEQ') {
-                            audioManager.speak(
-                              `Chào ${child.displayName}! Bé hãy chạm 3 hình bí mật để mở vườn nhé!`,
-                            );
-                          } else {
-                            audioManager.speak(
-                              `Chào ${child.displayName}! Bé bấm 4 số bí mật để vào vườn nhé!`,
-                            );
-                          }
-                        }}
-                        className="flex w-full flex-col items-center justify-center p-5 pt-7 min-h-40 rounded-3xl focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
-                      >
-                        <span
-                          className={`mb-3 inline-flex h-20 w-20 items-center justify-center rounded-full border-2 shadow-sm ${avatar.bgClass} ${avatar.ringClass} ${avatar.textClass}`}
+                    {pagedChildren.length === 0 ? (
+                      <div className="rounded-2xl border border-[var(--border-subtle)] p-6 text-center text-sm text-[var(--text-secondary)]">
+                        Không thấy bé nào tên &ldquo;{childSearch}&rdquo;.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+                        {pagedChildren.map((child) => {
+                          const active = selectedChild?.childId === child.childId;
+                          const avatar = resolveChildAvatar(child.avatarKey);
+                          const AvatarIcon = avatar.Icon;
+
+                          return (
+                            <div
+                              key={child.childId}
+                              className={`relative rounded-3xl border-2 transition-all ${
+                                active
+                                  ? 'border-[var(--primary)] bg-[var(--status-success-soft)] shadow-[0_3px_0_var(--primary)]'
+                                  : 'card-tactile card-tactile-interactive'
+                              }`}
+                            >
+                              {/* Nút loa riêng giúp bé chưa biết đọc nghe tên thẻ trước khi chọn */}
+                              <button
+                                type="button"
+                                aria-label={`Nghe tên ${child.displayName}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  audioManager.speak(`${child.displayName}, bạn ${avatar.label}`);
+                                }}
+                                className="absolute right-2 top-2 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/95 border border-[var(--border-subtle)] text-[var(--accent-amber)] shadow-sm hover:scale-105"
+                              >
+                                <Volume2 className="h-5 w-5" />
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedChild(child);
+                                  setPin('');
+                                  setIconSeq([]);
+                                  setError(null);
+                                  audioManager.playPop();
+                                  if (child.pinType === 'NONE') {
+                                    void handleEnterGarden(child);
+                                  } else if (child.pinType === 'ICON_SEQ') {
+                                    audioManager.speak(
+                                      `Chào ${child.displayName}! Bé hãy chạm 3 hình bí mật để mở vườn nhé!`,
+                                    );
+                                  } else {
+                                    audioManager.speak(
+                                      `Chào ${child.displayName}! Bé bấm 4 số bí mật để vào vườn nhé!`,
+                                    );
+                                  }
+                                }}
+                                className="flex w-full h-full flex-col items-center justify-center p-4 pt-7 min-h-44 rounded-3xl focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
+                              >
+                                <span
+                                  className={`mb-3 inline-flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 shadow-sm ${avatar.bgClass} ${avatar.ringClass} ${avatar.textClass}`}
+                                >
+                                  <AvatarIcon className="h-10 w-10" />
+                                </span>
+                                <span
+                                  title={child.displayName}
+                                  className="text-base sm:text-lg font-extrabold text-[var(--text-primary)] text-center line-clamp-2 break-words w-full leading-snug"
+                                >
+                                  {child.displayName}
+                                </span>
+                                {child.pinType !== 'NONE' && (
+                                  <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[var(--text-secondary)]">
+                                    <KeyRound className="h-3.5 w-3.5" />
+                                    {child.pinType === 'ICON_SEQ' ? 'Khóa hình' : 'Khóa số'}
+                                  </span>
+                                )}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Chuyển trang lớn >= 56px khi lớp có trên 9 bé */}
+                    {totalChildPages > 1 && (
+                      <div className="flex items-center justify-center gap-4 pt-1">
+                        <button
+                          type="button"
+                          disabled={safeChildPage <= 1}
+                          onClick={() => {
+                            audioManager.playPop();
+                            setChildPage(safeChildPage - 1);
+                          }}
+                          aria-label="Trang trước"
+                          className="card-tactile card-tactile-interactive inline-flex h-14 min-w-14 items-center justify-center gap-1 rounded-full px-4 text-sm font-extrabold text-[var(--primary)] disabled:opacity-35 disabled:pointer-events-none"
                         >
-                          <AvatarIcon className="h-10 w-10" />
+                          <ChevronLeft className="h-5 w-5" />
+                          <span className="hidden sm:inline">Trước</span>
+                        </button>
+                        <span className="text-sm font-extrabold text-[var(--text-secondary)]">
+                          Trang {safeChildPage} / {totalChildPages}
                         </span>
-                        <span className="text-lg font-extrabold text-[var(--text-primary)]">
-                          {child.displayName}
-                        </span>
-                        {child.pinType !== 'NONE' && (
-                          <span className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[var(--text-secondary)]">
-                            <KeyRound className="h-3.5 w-3.5" />
-                            {child.pinType === 'ICON_SEQ' ? 'Khóa hình' : 'Khóa số'}
-                          </span>
-                        )}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
+                        <button
+                          type="button"
+                          disabled={safeChildPage >= totalChildPages}
+                          onClick={() => {
+                            audioManager.playPop();
+                            setChildPage(safeChildPage + 1);
+                          }}
+                          aria-label="Trang sau"
+                          className="card-tactile card-tactile-interactive inline-flex h-14 min-w-14 items-center justify-center gap-1 rounded-full px-4 text-sm font-extrabold text-[var(--primary)] disabled:opacity-35 disabled:pointer-events-none"
+                        >
+                          <span className="hidden sm:inline">Sau</span>
+                          <ChevronRight className="h-5 w-5" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()
             )}
 
             {/* Mật khẩu hình ảnh (ICON_SEQ) thân thiện cho trẻ 3–5 tuổi */}

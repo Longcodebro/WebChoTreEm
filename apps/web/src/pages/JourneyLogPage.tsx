@@ -9,6 +9,7 @@ import {
   Lock,
   Medal,
   RefreshCw,
+  Search,
   Shield,
   Sparkles,
   Star,
@@ -19,6 +20,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AdultSidebarLayout, type SidebarNavItem } from '../components/AdultSidebarLayout';
+import { PaginationBar } from '../components/PaginationBar';
 import { apiRequest } from '../core/api';
 import { useAuth } from '../core/auth-context';
 import { resolveChildAvatar } from '../core/child-avatars';
@@ -86,6 +88,9 @@ interface JourneyReport {
 
 type JourneyTab = 'stats' | 'mistakes';
 
+const LEADERBOARD_PAGE_SIZE = 10;
+const GARDENS_PAGE_SIZE = 6;
+
 const STATUS_TAG_LABEL: Record<'ACTIVE' | 'HIDDEN' | 'ARCHIVED', string> = {
   ACTIVE: 'Đang mở',
   HIDDEN: 'Đang ẩn',
@@ -113,6 +118,10 @@ export function JourneyLogPage() {
   const [filterClassId, setFilterClassId] = useState<string>('');
   const [filterAssignmentId, setFilterAssignmentId] = useState<string>('');
   const [filterChildId, setFilterChildId] = useState<string>('');
+  const [leaderboardSearch, setLeaderboardSearch] = useState('');
+  const [leaderboardPage, setLeaderboardPage] = useState(1);
+  const [gardenSearch, setGardenSearch] = useState('');
+  const [gardenPage, setGardenPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -186,6 +195,43 @@ export function JourneyLogPage() {
 
   const visibleAssignments = (report?.assignments ?? []).filter(
     (a) => !filterClassId || a.classId === filterClassId,
+  );
+
+  const filteredLeaderboard = (report?.leaderboard ?? []).filter((row) => {
+    const kw = leaderboardSearch.trim().toLowerCase();
+    if (!kw) return true;
+    return (
+      row.displayName.toLowerCase().includes(kw) ||
+      row.fullName.toLowerCase().includes(kw) ||
+      row.studentCode.toLowerCase().includes(kw) ||
+      (row.className?.toLowerCase().includes(kw) ?? false)
+    );
+  });
+  const safeLeaderboardPage = Math.min(
+    leaderboardPage,
+    Math.max(1, Math.ceil(filteredLeaderboard.length / LEADERBOARD_PAGE_SIZE)),
+  );
+  const pagedLeaderboard = filteredLeaderboard.slice(
+    (safeLeaderboardPage - 1) * LEADERBOARD_PAGE_SIZE,
+    safeLeaderboardPage * LEADERBOARD_PAGE_SIZE,
+  );
+
+  const activeProgressGardens = (report?.gardens ?? [])
+    .filter((g) => !g.isComingSoon)
+    .filter((g) => {
+      const kw = gardenSearch.trim().toLowerCase();
+      if (!kw) return true;
+      return (
+        g.gameName.toLowerCase().includes(kw) || (g.className?.toLowerCase().includes(kw) ?? false)
+      );
+    });
+  const safeGardenPage = Math.min(
+    gardenPage,
+    Math.max(1, Math.ceil(activeProgressGardens.length / GARDENS_PAGE_SIZE)),
+  );
+  const pagedProgressGardens = activeProgressGardens.slice(
+    (safeGardenPage - 1) * GARDENS_PAGE_SIZE,
+    safeGardenPage * GARDENS_PAGE_SIZE,
   );
 
   // Giáo viên chỉ có 2 mục gọn: Thống kê & Thành tích + Trò chơi & Câu hỏi (KHÔNG có nút qua màn hình trẻ)
@@ -312,8 +358,10 @@ export function JourneyLogPage() {
                 setFilterClassId(e.target.value);
                 setFilterAssignmentId('');
                 setFilterChildId('');
+                setLeaderboardPage(1);
+                setGardenPage(1);
               }}
-              className="h-11 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
+              className="h-11 max-w-full sm:max-w-[210px] truncate rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
             >
               <option value="">Tất cả lớp</option>
               {report.classes.map((c) => (
@@ -329,8 +377,12 @@ export function JourneyLogPage() {
               aria-label="Lọc theo trò chơi"
               value={filterAssignmentId}
               disabled={visibleAssignments.length === 0}
-              onChange={(e) => setFilterAssignmentId(e.target.value)}
-              className="h-11 max-w-[230px] rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
+              onChange={(e) => {
+                setFilterAssignmentId(e.target.value);
+                setLeaderboardPage(1);
+                setGardenPage(1);
+              }}
+              className="h-11 max-w-full sm:max-w-[220px] truncate rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
             >
               <option value="">
                 {visibleAssignments.length > 0
@@ -353,8 +405,11 @@ export function JourneyLogPage() {
               aria-label="Lọc theo trẻ"
               value={filterChildId}
               disabled={visibleChildren.length === 0}
-              onChange={(e) => setFilterChildId(e.target.value)}
-              className="h-11 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
+              onChange={(e) => {
+                setFilterChildId(e.target.value);
+                setLeaderboardPage(1);
+              }}
+              className="h-11 max-w-full sm:max-w-[210px] truncate rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
             >
               <option value="">
                 {visibleChildren.length > 0
@@ -472,12 +527,12 @@ export function JourneyLogPage() {
           {/* Bảng Xếp Hạng Thành Tích & Khen Thưởng (Giáo viên dùng khen thưởng cuối buổi học) */}
           {isTeacher && (
             <div className="space-y-3.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 mt-0.5">
                     <Trophy className="h-5 w-5" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
                       Bảng xếp hạng thành tích & khen thưởng
                     </h2>
@@ -487,17 +542,37 @@ export function JourneyLogPage() {
                     </p>
                   </div>
                 </div>
+
+                {report.leaderboard.length > 5 && (
+                  <div className="relative w-full lg:w-64 shrink-0">
+                    <Search className="h-4 w-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="search"
+                      value={leaderboardSearch}
+                      onChange={(e) => {
+                        setLeaderboardSearch(e.target.value);
+                        setLeaderboardPage(1);
+                      }}
+                      placeholder="Tìm nhanh tên bé, mã HS..."
+                      className="w-full h-10 rounded-full border-2 border-[var(--border-subtle)] bg-white pl-10 pr-4 text-xs sm:text-sm focus:border-[var(--primary)] focus:outline-none"
+                    />
+                  </div>
+                )}
               </div>
 
               {report.leaderboard.length === 0 ? (
                 <div className="rounded-2xl border-2 border-dashed border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 text-center text-sm text-[var(--text-secondary)]">
                   Chưa có học sinh nào trong phạm vi đang lọc.
                 </div>
+              ) : filteredLeaderboard.length === 0 ? (
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-6 text-center text-sm text-[var(--text-secondary)]">
+                  Không tìm thấy học sinh nào khớp &ldquo;{leaderboardSearch}&rdquo;.
+                </div>
               ) : (
                 <>
                   {/* Danh sách thẻ xếp hạng gọn trên điện thoại (không cần kéo ngang) */}
                   <div className="space-y-2.5 md:hidden">
-                    {report.leaderboard.map((row) => {
+                    {pagedLeaderboard.map((row) => {
                       const avatar = resolveChildAvatar(row.avatarKey);
                       const AvatarIcon = avatar.Icon;
                       return (
@@ -507,21 +582,27 @@ export function JourneyLogPage() {
                         >
                           <div className="flex items-center justify-between gap-2">
                             {renderRewardBadge(row)}
-                            <span className="text-lg font-extrabold text-[var(--primary)]">
+                            <span className="text-lg font-extrabold text-[var(--primary)] shrink-0">
                               {row.totalScore} đ
                             </span>
                           </div>
-                          <div className="flex items-center gap-2.5">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             <span
                               className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${avatar.bgClass} ${avatar.ringClass} ${avatar.textClass}`}
                             >
                               <AvatarIcon className="h-4 w-4" />
                             </span>
-                            <div className="min-w-0">
-                              <p className="font-extrabold text-[var(--text-primary)] truncate">
+                            <div className="min-w-0 flex-1">
+                              <p
+                                title={row.displayName}
+                                className="font-extrabold text-[var(--text-primary)] truncate"
+                              >
                                 {row.displayName}
                               </p>
-                              <p className="text-xs text-[var(--text-secondary)] truncate">
+                              <p
+                                title={`${row.studentCode}${row.className ? ` · ${row.className}` : ''}`}
+                                className="text-xs text-[var(--text-secondary)] truncate"
+                              >
                                 {row.studentCode}
                                 {row.className ? ` · ${row.className}` : ''}
                               </p>
@@ -554,21 +635,21 @@ export function JourneyLogPage() {
                     })}
                   </div>
 
-                  {/* Bảng đầy đủ trên Tablet / Desktop */}
+                  {/* Bảng đầy đủ trên Tablet / Desktop với table-fixed chống tràn tên dài */}
                   <div className="hidden md:block overflow-x-auto rounded-2xl border-2 border-[var(--border-subtle)] bg-white">
-                    <table className="w-full text-left border-collapse">
+                    <table className="w-full text-left border-collapse table-fixed">
                       <thead>
                         <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs font-extrabold text-[var(--text-secondary)]">
-                          <th className="py-3 px-4">Thứ hạng & Danh hiệu</th>
-                          <th className="py-3 px-4">Học sinh</th>
-                          <th className="py-3 px-4 text-right">Điểm thành tích</th>
-                          <th className="py-3 px-4 text-right">Đúng lần đầu</th>
-                          <th className="py-3 px-4 text-right">Tốc độ TB</th>
-                          <th className="py-3 px-4 text-right">Hoàn thành</th>
+                          <th className="py-3 px-4 w-[20%]">Thứ hạng & Danh hiệu</th>
+                          <th className="py-3 px-4 w-[32%]">Học sinh</th>
+                          <th className="py-3 px-4 w-[13%] text-right">Điểm thành tích</th>
+                          <th className="py-3 px-4 w-[15%] text-right">Đúng lần đầu</th>
+                          <th className="py-3 px-4 w-[10%] text-right">Tốc độ TB</th>
+                          <th className="py-3 px-4 w-[10%] text-right">Hoàn thành</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
-                        {report.leaderboard.map((row) => {
+                        {pagedLeaderboard.map((row) => {
                           const avatar = resolveChildAvatar(row.avatarKey);
                           const AvatarIcon = avatar.Icon;
                           return (
@@ -580,17 +661,23 @@ export function JourneyLogPage() {
                                 {renderRewardBadge(row)}
                               </td>
                               <td className="py-3 px-4">
-                                <div className="flex items-center gap-2.5">
+                                <div className="flex items-center gap-2.5 min-w-0">
                                   <span
                                     className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${avatar.bgClass} ${avatar.ringClass} ${avatar.textClass}`}
                                   >
                                     <AvatarIcon className="h-4.5 w-4.5" />
                                   </span>
-                                  <div className="min-w-0">
-                                    <p className="font-extrabold text-[var(--text-primary)] truncate">
+                                  <div className="min-w-0 flex-1">
+                                    <p
+                                      title={row.displayName}
+                                      className="font-extrabold text-[var(--text-primary)] truncate"
+                                    >
                                       {row.displayName}
                                     </p>
-                                    <p className="text-xs text-[var(--text-secondary)] truncate">
+                                    <p
+                                      title={`${row.studentCode}${row.className ? ` · ${row.className}` : ''}`}
+                                      className="text-xs text-[var(--text-secondary)] truncate"
+                                    >
                                       {row.studentCode}
                                       {row.className ? ` · ${row.className}` : ''}
                                     </p>
@@ -629,25 +716,54 @@ export function JourneyLogPage() {
                       </tbody>
                     </table>
                   </div>
+
+                  <PaginationBar
+                    currentPage={safeLeaderboardPage}
+                    totalItems={filteredLeaderboard.length}
+                    pageSize={LEADERBOARD_PAGE_SIZE}
+                    onPageChange={setLeaderboardPage}
+                    itemLabel="học sinh"
+                  />
                 </>
               )}
             </div>
           )}
 
-          {/* Tiến độ từng trò chơi */}
-          <div>
-            <h2 className="text-lg font-extrabold text-[var(--text-primary)] mb-3.5">
-              {isTeacher ? 'Tiến độ theo từng trò chơi của lớp' : 'Tiến độ các khu vườn'}
-            </h2>
+          {/* Tiến độ từng trò chơi (có tìm nhanh & phân trang khi lớp có nhiều trò chơi) */}
+          <div className="space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+                {isTeacher ? 'Tiến độ theo từng trò chơi của lớp' : 'Tiến độ các khu vườn'}
+              </h2>
+              {isTeacher && report.gardens.filter((g) => !g.isComingSoon).length > 6 && (
+                <div className="relative w-full sm:w-64">
+                  <Search className="h-4 w-4 text-[var(--text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="search"
+                    value={gardenSearch}
+                    onChange={(e) => {
+                      setGardenSearch(e.target.value);
+                      setGardenPage(1);
+                    }}
+                    placeholder="Tìm tên trò chơi, tên lớp..."
+                    className="w-full h-9 rounded-full border-2 border-[var(--border-subtle)] bg-white pl-10 pr-4 text-xs sm:text-sm focus:border-[var(--primary)] focus:outline-none"
+                  />
+                </div>
+              )}
+            </div>
+
             {report.gardens.filter((g) => !g.isComingSoon).length === 0 ? (
               <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 text-sm text-[var(--text-secondary)]">
                 Chưa có trò chơi nào được tạo cho lớp này.
               </div>
+            ) : activeProgressGardens.length === 0 ? (
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 text-sm text-[var(--text-secondary)]">
+                Không có trò chơi nào khớp &ldquo;{gardenSearch}&rdquo;.
+              </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {report.gardens
-                  .filter((g) => !g.isComingSoon)
-                  .map((g) => {
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {pagedProgressGardens.map((g) => {
                     const pct = Math.min(
                       100,
                       Math.round((g.completedQuestions / Math.max(1, g.totalQuestions)) * 100),
@@ -665,22 +781,28 @@ export function JourneyLogPage() {
                         className="rounded-2xl border-2 border-[var(--border-subtle)] bg-white p-4 space-y-3"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
                             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-subtle)] text-[var(--primary)]">
                               <Icon className="h-5 w-5" />
                             </span>
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <p className="font-extrabold text-[var(--text-primary)] truncate">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <p
+                                  title={g.gameName}
+                                  className="font-extrabold text-[var(--text-primary)] truncate"
+                                >
                                   {g.gameName}
                                 </p>
                                 {g.className && !filterClassId && (
-                                  <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-bold text-[var(--primary)]">
+                                  <span
+                                    title={g.className}
+                                    className="max-w-[110px] shrink-0 truncate rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-bold text-[var(--primary)]"
+                                  >
                                     {g.className}
                                   </span>
                                 )}
                                 {g.status !== 'ACTIVE' && (
-                                  <span className="rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
+                                  <span className="shrink-0 rounded-md bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
                                     {STATUS_TAG_LABEL[g.status]}
                                   </span>
                                 )}
@@ -703,7 +825,16 @@ export function JourneyLogPage() {
                       </div>
                     );
                   })}
-              </div>
+                </div>
+
+                <PaginationBar
+                  currentPage={safeGardenPage}
+                  totalItems={activeProgressGardens.length}
+                  pageSize={GARDENS_PAGE_SIZE}
+                  onPageChange={setGardenPage}
+                  itemLabel="trò chơi"
+                />
+              </>
             )}
 
             {/* Chip khu vườn sắp mở (cho Phụ huynh) */}
