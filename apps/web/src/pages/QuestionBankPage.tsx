@@ -640,7 +640,7 @@ export function QuestionBankPage() {
                 setFilterClassId(e.target.value);
                 setGamePage(1);
               }}
-              className="h-11 max-w-full sm:max-w-[220px] truncate rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
+              className="h-11 max-w-full sm:max-w-[220px] rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
             >
               <option value="">Tất cả lớp ({classes.length})</option>
               {classes.map((c) => (
@@ -1431,7 +1431,8 @@ export function QuestionBankPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Xếp 3 đáp án thành 3 hàng ngang full-width để câu dài không bị cắt chữ và giảm chiều cao modal */}
+              <div className="space-y-2.5">
                 {(
                   [
                     ['A', editOptionA, setEditOptionA, editOptionImgA, setEditOptionImgA, 'optA'],
@@ -1441,56 +1442,59 @@ export function QuestionBankPage() {
                 ).map(([k, val, setter, imgVal, imgSetter, uploadKey]) => (
                   <div
                     key={k}
-                    className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 p-3"
+                    className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 p-3 space-y-2"
                   >
-                    <label className="flex items-center justify-between text-xs font-bold">
-                      <span>Đáp án {k}</span>
-                      <label className="inline-flex items-center gap-1 cursor-pointer text-[var(--primary)]">
-                        <input
-                          type="radio"
-                          name="correctKey"
-                          checked={editCorrectKey === k}
-                          onChange={() => setEditCorrectKey(k)}
-                          className="accent-[var(--primary)]"
-                        />
-                        Đúng
-                      </label>
-                    </label>
-                    <input
-                      required
-                      value={val}
-                      onChange={(e) => setter(e.target.value)}
-                      className="w-full h-10 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-sm"
-                    />
-                    <div className="flex items-center gap-1.5">
-                      <label className="inline-flex h-8 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-white px-2.5 text-[11px] font-bold cursor-pointer hover:border-[var(--primary)]">
-                        <ImageIcon className="h-3 w-3 text-[var(--primary)]" />
-                        {uploadingMedia === uploadKey ? 'Đang tải...' : 'Ảnh đáp án'}
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp"
-                          className="hidden"
-                          onChange={(e) => {
-                            const f = e.target.files?.[0];
-                            if (f) void handleUploadQuestionMedia(f, uploadKey);
-                          }}
-                        />
-                      </label>
-                      {imgVal && (
-                        <button
-                          type="button"
-                          onClick={() => imgSetter('')}
-                          className="text-[11px] font-bold text-[var(--status-danger)] underline"
-                        >
-                          Bỏ ảnh
-                        </button>
-                      )}
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-subtle)] text-xs font-extrabold text-[var(--primary)]">
+                        {k}
+                      </span>
+                      <input
+                        required
+                        value={val}
+                        onChange={(e) => setter(e.target.value)}
+                        placeholder={`Nội dung đáp án ${k}...`}
+                        className="flex-1 min-w-0 h-10 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-sm"
+                      />
+                      <div className="flex items-center gap-2 shrink-0">
+                        <label className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-white px-2.5 text-xs font-bold cursor-pointer hover:border-[var(--primary)]">
+                          <ImageIcon className="h-3.5 w-3.5 text-[var(--primary)]" />
+                          {uploadingMedia === uploadKey ? 'Đang tải...' : 'Ảnh'}
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) void handleUploadQuestionMedia(f, uploadKey);
+                            }}
+                          />
+                        </label>
+                        {imgVal && (
+                          <button
+                            type="button"
+                            onClick={() => imgSetter('')}
+                            className="text-xs font-bold text-[var(--status-danger)] underline"
+                          >
+                            Bỏ
+                          </button>
+                        )}
+                        <label className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white border border-[var(--border-subtle)] px-2.5 text-xs font-bold cursor-pointer text-[var(--primary)]">
+                          <input
+                            type="radio"
+                            name="correctKey"
+                            checked={editCorrectKey === k}
+                            onChange={() => setEditCorrectKey(k)}
+                            className="accent-[var(--primary)]"
+                          />
+                          Đúng
+                        </label>
+                      </div>
                     </div>
                     {imgVal && (
                       <img
                         src={imgVal}
                         alt={`Ảnh đáp án ${k}`}
-                        className="h-14 w-full rounded-xl object-contain bg-white border border-[var(--border-subtle)] p-1"
+                        className="h-14 rounded-xl object-contain bg-white border border-[var(--border-subtle)] p-1"
                       />
                     )}
                   </div>

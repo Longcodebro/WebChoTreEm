@@ -141,21 +141,29 @@ export function SafeGardenScene({
 
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] flex flex-col">
-      {/* Thanh HUD tối giản, mọi nút bấm >= 48px */}
-      <header className="sticky top-0 z-20 bg-[var(--surface-card)]/95 backdrop-blur border-b-2 border-[var(--border-subtle)] px-3 sm:px-6 py-2.5">
-        <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2.5">
+      {/* Thanh HUD tối giản: Mobile chia đúng 2 hàng gọn (không rớt 4 dòng), Desktop 1 hàng */}
+      <header className="sticky top-0 z-20 bg-[var(--surface-card)]/95 backdrop-blur border-b-2 border-[var(--border-subtle)] px-3 sm:px-6 py-2">
+        <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
             onClick={onBack}
             aria-label="Quay lại chọn trò chơi"
-            className="inline-flex h-12 w-12 sm:w-auto sm:px-4 items-center justify-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white text-sm font-bold text-[var(--text-primary)] hover:border-[var(--primary)]"
+            className="inline-flex h-11 w-11 sm:h-12 sm:w-auto sm:px-4 items-center justify-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white text-sm font-bold text-[var(--text-primary)] hover:border-[var(--primary)]"
           >
             <ArrowLeft className="h-5 w-5" />
             <span className="hidden sm:inline">Vườn</span>
           </button>
 
-          {/* Khu vực co giãn linh hoạt theo số câu N */}
-          <div className="flex flex-wrap items-center justify-center gap-2">
+          {/* 3 Khu vực nằm gọn trên 1 hàng ngang cả ở Mobile 390px lẫn Desktop */}
+          <div
+            className={`order-last sm:order-none w-full sm:w-auto grid gap-1.5 sm:flex sm:items-center sm:justify-center sm:gap-2 ${
+              zones.length === 3
+                ? 'grid-cols-3'
+                : zones.length === 2
+                  ? 'grid-cols-2'
+                  : 'grid-cols-1'
+            }`}
+          >
             {zones.map((z) => {
               const active = z.id === zone.id;
               const ZoneIcon = z.Icon;
@@ -168,7 +176,7 @@ export function SafeGardenScene({
                   type="button"
                   onClick={() => setActiveZone(z.id)}
                   aria-label={z.label}
-                  className={`inline-flex min-h-12 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-bold transition-colors border-2 ${
+                  className={`inline-flex min-h-10 sm:min-h-11 items-center justify-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-4 py-1 text-xs sm:text-sm font-bold transition-colors border-2 whitespace-nowrap ${
                     active
                       ? 'bg-[var(--primary)] border-[var(--primary)] text-white shadow-sm'
                       : zoneDone
@@ -176,22 +184,24 @@ export function SafeGardenScene({
                         : 'bg-white border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--primary)]'
                   }`}
                 >
-                  <ZoneIcon className="h-4 w-4 shrink-0" />
-                  <span>{z.label}</span>
-                  {zoneDone && <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />}
+                  <ZoneIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+                  <span className="truncate">{z.label}</span>
+                  {zoneDone && (
+                    <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" />
+                  )}
                 </button>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setPauseWind((p) => !p)}
               aria-pressed={pauseWind}
               aria-label={pauseWind ? 'Bật gió cho bóng bay' : 'Dừng gió để dễ chạm bóng'}
               title={pauseWind ? 'Bật gió' : 'Dừng gió'}
-              className={`inline-flex h-12 w-12 items-center justify-center rounded-full border-2 transition-colors ${
+              className={`inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 transition-colors ${
                 pauseWind
                   ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
                   : 'border-[var(--border-subtle)] bg-white text-[var(--text-secondary)]'
@@ -201,14 +211,14 @@ export function SafeGardenScene({
             </button>
 
             <div
-              className="hidden md:flex items-center gap-2 rounded-full border-2 border-[var(--accent-amber)] bg-[var(--accent-amber-soft)] px-3 py-1.5"
+              className="flex items-center gap-1.5 sm:gap-2 rounded-full border-2 border-[var(--accent-amber)] bg-[var(--accent-amber-soft)] px-2.5 sm:px-3 py-1.5"
               aria-label={`Đã mở ${solvedCount} trên ${questions.length} ngôi sao`}
             >
-              <Star className="h-5 w-5 fill-[var(--accent-amber)] text-[var(--accent-amber)] shrink-0" />
-              <div className="h-2.5 w-24 overflow-hidden rounded-full bg-white/80">
+              <Star className="h-4 w-4 sm:h-5 sm:w-5 fill-[var(--accent-amber)] text-[var(--accent-amber)] shrink-0" />
+              <div className="h-2.5 w-14 sm:w-24 overflow-hidden rounded-full bg-amber-200/80 border border-amber-400/60">
                 <div
                   className="h-full rounded-full bg-[var(--accent-amber)] transition-all duration-300"
-                  style={{ width: `${progressPct}%` }}
+                  style={{ width: `${Math.max(progressPct, solvedCount > 0 ? 10 : 0)}%` }}
                 />
               </div>
             </div>
@@ -217,7 +227,7 @@ export function SafeGardenScene({
               type="button"
               onClick={onToggleMute}
               aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full border-2 border-[var(--border-subtle)] bg-white text-[var(--text-primary)]"
+              className="inline-flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-[var(--border-subtle)] bg-white text-[var(--text-primary)]"
             >
               {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
             </button>
@@ -225,12 +235,12 @@ export function SafeGardenScene({
         </div>
       </header>
 
-      {/* Sân khấu chính + Kệ Đồ Bảo Vệ trực quan */}
-      <main className="mx-auto w-full max-w-7xl flex-1 p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      {/* Sân khấu chính + Kệ Đồ Bảo Vệ vừa gọn màn hình 1440x900 không bị hụt dưới fold */}
+      <main className="mx-auto w-full max-w-7xl flex-1 p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Cột trái 9/12: Bầu trời Bong bóng với vùng chạm đứng yên cho trẻ 3–6 tuổi */}
         <section
           aria-label="Sân khấu Bong bóng kỳ diệu"
-          className="lg:col-span-9 relative overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] min-h-[460px] sm:min-h-[560px] flex flex-col justify-between p-4 sm:p-6 shadow-sm"
+          className="lg:col-span-9 relative overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] min-h-[400px] sm:min-h-[480px] flex flex-col justify-between p-4 sm:p-5 shadow-sm"
           style={{
             backgroundImage: 'url(/assets/games/game1-safe-garden-bg.webp)',
             backgroundSize: 'cover',

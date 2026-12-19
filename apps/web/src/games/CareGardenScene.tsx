@@ -193,11 +193,11 @@ export function CareGardenScene({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 p-3 sm:p-6 flex flex-col gap-4">
-        {/* Sân khấu Khu vườn vẽ tay đầy nắng */}
+      <main className="mx-auto w-full max-w-7xl flex-1 p-3 sm:p-4 flex flex-col gap-3">
+        {/* Sân khấu Khu vườn vẽ tay vừa gọn màn hình 1440x900 để 4 nút dụng cụ luôn hiển thị trọn trên fold */}
         <section
           aria-label="Sân khấu Vườn chăm sóc"
-          className="relative overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] min-h-[380px] sm:min-h-[470px] flex flex-col justify-between p-4 sm:p-8 shadow-sm"
+          className="relative overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] min-h-[350px] sm:min-h-[400px] flex flex-col justify-between p-4 sm:p-6 shadow-sm"
           style={{
             backgroundImage: 'url(/assets/games/game3-care-garden-bg.webp)',
             backgroundSize: 'cover',
@@ -207,7 +207,7 @@ export function CareGardenScene({
           {/* Hàng trên: 5 nụ hoa tiến độ chặng + Bong bóng nhu cầu loa đọc */}
           <div className="relative z-10 flex items-center justify-between gap-3">
             <div
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/90 border-2 border-[var(--border-subtle)] px-3.5 py-2 shadow-sm"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/95 border-2 border-[var(--border-subtle)] px-3.5 py-2 shadow-sm"
               aria-label="Nụ hoa tiến độ chặng hiện tại"
             >
               {[0, 1, 2, 3, 4].map((idx) => {
@@ -216,7 +216,7 @@ export function CareGardenScene({
                   <Flower2
                     key={idx}
                     className={`h-5 w-5 transition-all ${
-                      bloomed ? 'text-rose-500 scale-110' : 'text-[var(--border-strong)] opacity-60'
+                      bloomed ? 'text-rose-500 scale-110' : 'text-slate-400'
                     }`}
                   />
                 );

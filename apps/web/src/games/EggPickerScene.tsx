@@ -199,16 +199,16 @@ export function EggPickerScene({
                 return (
                   <span
                     key={q.id}
-                    className={`inline-flex h-7 w-6 items-center justify-center rounded-full border ${
+                    className={`inline-flex h-7 w-6 items-center justify-center rounded-full border-2 ${
                       done
-                        ? 'border-[var(--primary)] bg-white'
-                        : 'border-amber-400/70 bg-white/40 opacity-50'
+                        ? 'border-[var(--primary)] bg-white shadow-xs'
+                        : 'border-amber-500/80 bg-white/85'
                     }`}
                   >
                     <img
                       src={animalInfo.eggSprite}
                       alt=""
-                      className={`h-5 w-auto object-contain ${done ? '' : 'grayscale opacity-40'}`}
+                      className={`h-5 w-auto object-contain ${done ? '' : 'grayscale opacity-55'}`}
                     />
                   </span>
                 );
@@ -227,11 +227,11 @@ export function EggPickerScene({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 p-3 sm:p-6 flex flex-col gap-4">
-        {/* Sân khấu Máy Gắp Trứng Nông Trại vẽ tay */}
+      <main className="mx-auto w-full max-w-7xl flex-1 p-3 sm:p-4 flex flex-col gap-3">
+        {/* Sân khấu Máy Gắp Trứng Nông Trại vừa gọn màn hình 1440x900 để cụm nút GẮP TRỨNG! luôn nằm trên fold */}
         <section
           aria-label="Sân khấu Máy Gắp Trứng"
-          className="relative overflow-hidden rounded-3xl border-4 border-amber-700/75 min-h-[420px] sm:min-h-[480px] flex flex-col justify-end p-4 sm:p-8 shadow-md"
+          className="relative overflow-hidden rounded-3xl border-4 border-amber-700/75 min-h-[360px] sm:min-h-[410px] flex flex-col justify-end p-4 sm:p-6 shadow-md"
           style={{
             backgroundImage: 'url(/assets/games/game2-farmyard-bg.webp)',
             backgroundSize: 'cover',

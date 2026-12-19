@@ -117,17 +117,17 @@ export function QuizModal({
       aria-modal="true"
       aria-labelledby="quiz-question-title"
     >
-      <div className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[var(--surface-card)] border-2 border-[var(--border-subtle)] p-4 sm:p-8 shadow-2xl">
+      <div className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[var(--surface-card)] border-2 border-[var(--border-subtle)] p-4 sm:p-6 shadow-2xl">
         {/* Thanh đầu tối giản: tên vườn + thanh tiến độ trực quan + nút đóng >= 48px */}
-        <div className="flex items-center justify-between gap-3 mb-4">
+        <div className="flex items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-3 flex-1 min-w-0">
-            <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--surface-subtle)] px-3.5 py-1.5 text-sm font-bold text-[var(--primary)]">
+            <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--surface-subtle)] px-3.5 py-1 text-sm font-bold text-[var(--primary)]">
               {gameName}
             </span>
-            <div className="h-3 flex-1 max-w-xs overflow-hidden rounded-full bg-[var(--surface-muted)]">
+            <div className="h-3 flex-1 max-w-xs overflow-hidden rounded-full bg-amber-200/75 border border-amber-400/60">
               <div
                 className="h-full rounded-full bg-[var(--accent-amber)] transition-all duration-300"
-                style={{ width: `${pct}%` }}
+                style={{ width: `${Math.max(pct, solvedCount > 0 ? 8 : 0)}%` }}
               />
             </div>
           </div>
@@ -135,15 +135,15 @@ export function QuizModal({
             type="button"
             onClick={onClose}
             aria-label="Đóng câu hỏi"
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--primary)]"
           >
-            <X className="h-6 w-6" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Hộp câu hỏi: nút loa to phát lại trọn vẹn câu hỏi + 3 đáp án, sáng viền khi đang đọc */}
+        {/* Hộp câu hỏi đặt ảnh minh họa nằm ngang bên phải để toàn bộ modal vừa gọn màn hình 1440x900 không cần cuộn */}
         <div
-          className={`mb-5 rounded-2xl p-4 sm:p-6 border-2 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-4 ${
+          className={`mb-3.5 rounded-2xl p-3.5 sm:p-4 border-2 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3.5 ${
             speakingTarget === 'prompt'
               ? 'border-[var(--accent-amber)] bg-[var(--accent-amber-soft)]/50 ring-4 ring-[var(--accent-amber)]/30'
               : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)]'
@@ -153,31 +153,30 @@ export function QuizModal({
             type="button"
             onClick={playFullQuestionAndOptions}
             aria-label="Nghe lại câu hỏi và cả 3 đáp án"
-            className="btn-tactile inline-flex h-16 px-4 sm:w-16 sm:px-0 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--primary)] text-white"
+            className="btn-tactile inline-flex h-14 px-4 sm:w-14 sm:px-0 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--primary)] text-white"
           >
-            <Volume2 className="h-8 w-8 shrink-0" />
+            <Volume2 className="h-7 w-7 shrink-0" />
             <span className="sm:hidden text-sm font-extrabold">Nghe lại</span>
           </button>
 
-          <div className="flex-1 min-w-0">
-            <h2
-              id="quiz-question-title"
-              className="text-lg sm:text-2xl font-bold leading-snug text-[var(--text-primary)]"
-            >
-              {question.promptText}
-            </h2>
-            {question.promptImageUrl && (
-              <img
-                src={question.promptImageUrl}
-                alt="Hình minh họa câu hỏi"
-                className="mt-3 max-h-44 rounded-2xl object-contain"
-              />
-            )}
-          </div>
+          <h2
+            id="quiz-question-title"
+            className="flex-1 min-w-0 text-lg sm:text-xl font-bold leading-snug text-[var(--text-primary)]"
+          >
+            {question.promptText}
+          </h2>
+
+          {question.promptImageUrl && (
+            <img
+              src={question.promptImageUrl}
+              alt="Hình minh họa câu hỏi"
+              className="max-h-28 sm:max-h-32 w-auto shrink-0 rounded-2xl border border-[var(--border-subtle)] bg-white/90 p-1.5 object-contain self-center"
+            />
+          )}
         </div>
 
-        {/* 3 Thẻ đáp án: TOÀN BỘ THẺ bấm được (>= 128px), có hình minh họa ngữ cảnh & nút loa 48x48 tách riêng */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-5">
+        {/* 3 Thẻ đáp án: TOÀN BỘ THẺ bấm được, gọn vừa khung 900px */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3.5">
           {question.options.map((opt) => {
             const isPicked = selectedKey === opt.key;
             const isCorrectPicked = isPicked && status === 'correct';

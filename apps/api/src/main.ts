@@ -21,6 +21,8 @@ async function bootstrap() {
     origin: frontendOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    // Cache preflight OPTIONS 24h trên trình duyệt để giảm một nửa độ trễ chuyển trang Vercel -> Render
+    maxAge: 86400,
   });
 
   app.useGlobalPipes(

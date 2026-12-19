@@ -361,7 +361,7 @@ export function JourneyLogPage() {
                 setLeaderboardPage(1);
                 setGardenPage(1);
               }}
-              className="h-11 max-w-full sm:max-w-[210px] truncate rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
+              className="h-11 max-w-full sm:max-w-[210px] rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
             >
               <option value="">Tất cả lớp</option>
               {report.classes.map((c) => (
@@ -382,7 +382,7 @@ export function JourneyLogPage() {
                 setLeaderboardPage(1);
                 setGardenPage(1);
               }}
-              className="h-11 max-w-full sm:max-w-[220px] truncate rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
+              className="h-11 max-w-full sm:max-w-[220px] rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
             >
               <option value="">
                 {visibleAssignments.length > 0
@@ -409,7 +409,7 @@ export function JourneyLogPage() {
                 setFilterChildId(e.target.value);
                 setLeaderboardPage(1);
               }}
-              className="h-11 max-w-full sm:max-w-[210px] truncate rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
+              className="h-11 max-w-full sm:max-w-[210px] rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
             >
               <option value="">
                 {visibleChildren.length > 0

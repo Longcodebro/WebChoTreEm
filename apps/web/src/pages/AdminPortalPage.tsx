@@ -655,7 +655,7 @@ export function AdminPortalPage() {
                     setClassTeacherFilter(e.target.value);
                     setClassPage(1);
                   }}
-                  className="h-10 max-w-full sm:max-w-[220px] truncate rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
+                  className="h-10 max-w-full sm:max-w-[220px] rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
                 >
                   <option value="">Tất cả giáo viên ({teachers.length})</option>
                   {teachers.map((t) => (
