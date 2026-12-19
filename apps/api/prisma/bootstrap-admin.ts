@@ -1,11 +1,12 @@
 import { PrismaClient, UserRole } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { CORE_GAMES, REDUNDANT_GAME_KEYS } from './core-games';
 
 const prisma = new PrismaClient();
 
 /**
- * Tạo tài khoản ADMIN đầu tiên một cách idempotent cho Production/Staging.
- * Tránh phụ thuộc seed demo vì hệ thống không mở trang tự đăng ký công khai.
+ * Tạo tài khoản ADMIN đầu tiên và khởi tạo đúng 3 khung trò chơi cốt lõi một cách idempotent.
+ * Cho phép hệ thống hoạt động sạch hoàn toàn mà không cần nạp dữ liệu demo hay bài giảng mẫu.
  */
 async function main() {
   const email = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
@@ -18,12 +19,26 @@ async function main() {
     );
   }
 
+  // Luôn dọn các trò chơi dư thừa cũ và đảm bảo đủ 3 khung trò chơi cốt lõi
+  await prisma.game.deleteMany({
+    where: { key: { in: [...REDUNDANT_GAME_KEYS] } },
+  });
+  for (const g of CORE_GAMES) {
+    await prisma.game.upsert({
+      where: { key: g.key },
+      update: g,
+      create: g,
+    });
+  }
+
   const existingAdmin = await prisma.user.findFirst({
     where: { role: UserRole.ADMIN },
   });
 
   if (existingAdmin) {
-    console.log(`Admin đã tồn tại (${existingAdmin.email}), bỏ qua bootstrap.`);
+    console.log(
+      `Admin đã tồn tại (${existingAdmin.email}) và đã đồng bộ 3 khung trò chơi cốt lõi.`,
+    );
     return;
   }
 
@@ -38,7 +53,9 @@ async function main() {
     },
   });
 
-  console.log(`Đã tạo tài khoản ADMIN đầu tiên: ${admin.email} (${admin.id})`);
+  console.log(
+    `Đã tạo tài khoản ADMIN đầu tiên: ${admin.email} (${admin.id}) cùng 3 khung trò chơi cốt lõi.`,
+  );
 }
 
 main()

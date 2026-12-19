@@ -66,6 +66,28 @@ export class GamesService {
     });
   }
 
+  async deleteGameTemplate(gameId: string) {
+    const existing = await this.prisma.game.findUnique({
+      where: { id: gameId },
+      include: { _count: { select: { assignments: true } } },
+    });
+    if (!existing) {
+      throw new NotFoundException('Không tìm thấy trò chơi.');
+    }
+    if (['safe_garden', 'egg_picker', 'care_garden'].includes(existing.key)) {
+      throw new BadRequestException(
+        'Không thể xóa 3 khung trò chơi cốt lõi của hệ thống (Bong bóng, Gắp trứng, Trồng cây).',
+      );
+    }
+    if (existing._count.assignments > 0) {
+      throw new BadRequestException(
+        'Khung trò chơi này đang được giao cho lớp học, vui lòng xóa trò chơi của lớp trước.',
+      );
+    }
+    await this.prisma.game.delete({ where: { id: gameId } });
+    return { deleted: true, id: gameId };
+  }
+
   private formatAssignment(
     a: {
       id: string;
@@ -428,10 +450,10 @@ export class GamesService {
    * hiển thị ĐẦY ĐỦ tất cả các trò chơi (kể cả trò nhân bản/đổi tên/đổi ảnh) đang ở trạng thái ACTIVE của lớp bé.
    */
   async getMyPlayHub(actor: AuthUser) {
-    const childId = actor.actingChildId ?? (actor.role === UserRole.CHILD ? actor.userId : null);
-    if (!childId) {
-      throw new ForbiddenException('Chỉ tài khoản trẻ em hoặc Góc của bé mới mở được Play Hub.');
+    if (actor.role !== UserRole.CHILD) {
+      throw new ForbiddenException('Chỉ tài khoản học sinh mới mở được Play Hub.');
     }
+    const childId = actor.userId;
 
     const child = await this.prisma.childProfile.findUnique({
       where: { userId: childId },
@@ -455,8 +477,14 @@ export class GamesService {
           pack: { select: { id: true, title: true, _count: { select: { questions: true } } } },
           sessions: {
             where: { childId },
-            orderBy: [{ answeredCount: 'desc' }, { startedAt: 'desc' }],
-            take: 1,
+            orderBy: [{ startedAt: 'desc' }],
+            include: {
+              attempts: {
+                orderBy: { createdAt: 'desc' },
+                take: 1,
+                select: { createdAt: true },
+              },
+            },
           },
         },
         orderBy: [{ game: { sortOrder: 'asc' } }, { createdAt: 'desc' }],
@@ -464,7 +492,18 @@ export class GamesService {
     ]);
 
     const activeCards = assignments.map((a) => {
+      const totalQ = a.pack._count.questions;
+      const inProgress = a.sessions.find((s) => s.status === 'IN_PROGRESS') ?? null;
+      const bestAnswered = a.sessions.reduce((max, s) => Math.max(max, s.answeredCount), 0);
       const latestSession = a.sessions[0] ?? null;
+      const latestAttemptAt = latestSession?.attempts[0]?.createdAt ?? null;
+      const lastPlayedAt =
+        latestSession?.completedAt ?? latestAttemptAt ?? latestSession?.startedAt ?? null;
+
+      // Nếu bé đang chơi dở lượt mới (answeredCount > 0) thì hiện tiến độ lượt mới; nếu chưa làm câu nào ở lượt mới mà từng hoàn thành 100% thì giữ nguyên 5 sao để hiện nút "Chơi lại"
+      const effectiveAnswered =
+        inProgress && inProgress.answeredCount > 0 ? inProgress.answeredCount : bestAnswered;
+
       return {
         gameId: a.id,
         templateGameId: a.gameId,
@@ -477,10 +516,10 @@ export class GamesService {
         progressionType: a.game.progressionType,
         isComingSoon: false,
         assignmentId: a.id,
-        totalQuestions: a.pack._count.questions,
-        answeredCount: latestSession?.answeredCount ?? 0,
-        sessionStatus: latestSession?.status ?? null,
-        lastPlayedAt: latestSession?.completedAt ?? latestSession?.startedAt ?? null,
+        totalQuestions: totalQ,
+        answeredCount: effectiveAnswered,
+        sessionStatus: (inProgress ?? latestSession)?.status ?? null,
+        lastPlayedAt,
       };
     });
 

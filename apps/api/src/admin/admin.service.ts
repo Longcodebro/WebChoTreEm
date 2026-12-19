@@ -4,16 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ChildPinType, UserRole } from '@prisma/client';
+import { UserRole } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
-import {
-  CreateAdultUserDto,
-  CreateChildUserDto,
-  CreateClassroomDto,
-  ParentChildLinkDto,
-} from './dto/admin.dto';
+import { CreateAdultUserDto, CreateChildUserDto, CreateClassroomDto } from './dto/admin.dto';
 
 // Bộ ký tự không gây nhầm lẫn (bỏ 0, O, 1, I) cho mã lớp 6 ký tự
 const SAFE_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -51,13 +46,11 @@ export class AdminService {
     }
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
-    const exitPinHash = dto.exitPin ? await bcrypt.hash(dto.exitPin, 10) : null;
 
-    const user = await this.prisma.user.create({
+    return this.prisma.user.create({
       data: {
         email,
         passwordHash,
-        exitPinHash,
         role: dto.role,
         fullName: dto.fullName.trim(),
       },
@@ -70,14 +63,13 @@ export class AdminService {
         createdAt: true,
       },
     });
-
-    return user;
   }
 
   async createChildUser(dto: CreateChildUserDto) {
-    const pinType = dto.pinType ?? ChildPinType.NONE;
-    if (pinType !== ChildPinType.NONE && !dto.pin) {
-      throw new BadRequestException('Cần nhập giá trị pin khi bật chế độ PIN cho trẻ.');
+    const email = dto.email.trim().toLowerCase();
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      throw new ConflictException('Email này đã tồn tại trong hệ thống.');
     }
 
     if (dto.classId) {
@@ -85,20 +77,13 @@ export class AdminService {
       if (!cls) throw new NotFoundException('Không tìm thấy lớp học được chọn.');
     }
 
-    if (dto.parentIds && dto.parentIds.length > 0) {
-      const parents = await this.prisma.user.findMany({
-        where: { id: { in: dto.parentIds }, role: UserRole.PARENT },
-      });
-      if (parents.length !== dto.parentIds.length) {
-        throw new BadRequestException('Một hoặc nhiều tài khoản phụ huynh không hợp lệ.');
-      }
-    }
-
     const studentCode = await this.generateStudentCode();
-    const pinHash = dto.pin ? await bcrypt.hash(dto.pin, 10) : null;
+    const passwordHash = await bcrypt.hash(dto.password, 10);
 
-    const child = await this.prisma.user.create({
+    return this.prisma.user.create({
       data: {
+        email,
+        passwordHash,
         role: UserRole.CHILD,
         fullName: dto.fullName.trim(),
         childProfile: {
@@ -106,21 +91,14 @@ export class AdminService {
             studentCode,
             displayName: dto.displayName.trim(),
             avatarKey: dto.avatarKey ?? 'rabbit',
-            pinType,
-            pinHash,
             ageGroup: dto.ageGroup ?? '4-8',
             classId: dto.classId ?? null,
           },
         },
-        childLinks:
-          dto.parentIds && dto.parentIds.length > 0
-            ? {
-                create: dto.parentIds.map((parentId) => ({ parentId })),
-              }
-            : undefined,
       },
       select: {
         id: true,
+        email: true,
         role: true,
         fullName: true,
         isActive: true,
@@ -129,18 +107,12 @@ export class AdminService {
             studentCode: true,
             displayName: true,
             avatarKey: true,
-            pinType: true,
             ageGroup: true,
             classId: true,
           },
         },
-        childLinks: {
-          select: { parentId: true },
-        },
       },
     });
-
-    return child;
   }
 
   async listUsers(role?: UserRole) {
@@ -159,25 +131,8 @@ export class AdminService {
             studentCode: true,
             displayName: true,
             avatarKey: true,
-            pinType: true,
             classId: true,
             classroom: { select: { id: true, name: true, joinCode: true } },
-          },
-        },
-        childLinks: {
-          select: {
-            parent: { select: { id: true, fullName: true, email: true } },
-          },
-        },
-        parentLinks: {
-          select: {
-            child: {
-              select: {
-                id: true,
-                fullName: true,
-                childProfile: { select: { studentCode: true, displayName: true } },
-              },
-            },
           },
         },
       },
@@ -246,37 +201,5 @@ export class AdminService {
       data: { classId },
       select: { userId: true, studentCode: true, displayName: true, classId: true },
     });
-  }
-
-  async linkParentChild(dto: ParentChildLinkDto) {
-    const [parent, child] = await Promise.all([
-      this.prisma.user.findUnique({ where: { id: dto.parentId } }),
-      this.prisma.user.findUnique({ where: { id: dto.childId } }),
-    ]);
-
-    if (!parent || parent.role !== UserRole.PARENT) {
-      throw new BadRequestException('Tài khoản phụ huynh không hợp lệ.');
-    }
-    if (!child || child.role !== UserRole.CHILD) {
-      throw new BadRequestException('Tài khoản trẻ em không hợp lệ.');
-    }
-
-    return this.prisma.parentChildLink.upsert({
-      where: {
-        parentId_childId: { parentId: dto.parentId, childId: dto.childId },
-      },
-      update: {},
-      create: {
-        parentId: dto.parentId,
-        childId: dto.childId,
-      },
-    });
-  }
-
-  async unlinkParentChild(dto: ParentChildLinkDto) {
-    await this.prisma.parentChildLink.deleteMany({
-      where: { parentId: dto.parentId, childId: dto.childId },
-    });
-    return { success: true };
   }
 }

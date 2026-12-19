@@ -3,15 +3,13 @@
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) || 'http://localhost:4000';
 const STORAGE_KEY = 'vqcb_auth_tokens_v1';
 
-export type UserRole = 'ADMIN' | 'TEACHER' | 'PARENT' | 'CHILD';
+export type UserRole = 'ADMIN' | 'TEACHER' | 'CHILD';
 
 export interface AuthSessionUser {
   id: string;
   role: UserRole;
   fullName: string;
   email: string | null;
-  isChildModeLocked: boolean;
-  actingChildId: string | null;
 }
 
 export interface StoredAuth {

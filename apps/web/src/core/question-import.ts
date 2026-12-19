@@ -18,15 +18,18 @@ export interface ImportParseResult {
 function normalizeAnswerKey(raw: unknown): AnswerKey | null {
   const s = String(raw ?? '')
     .trim()
-    .toUpperCase();
+    .toUpperCase()
+    .replace(/^(ĐÁP ÁN|DAP AN|PHƯƠNG ÁN|PHUONG AN|OPTION)\s*/i, '')
+    .replace(/[.:\s]+$/, '');
   if (s === 'A' || s === 'B' || s === 'C') return s;
   return null;
 }
 
 /**
- * Tách 1 dòng CSV chuẩn (hỗ trợ dấu ngoặc kép bao quanh dấu phẩy và dấu ngoặc kép escape "").
+ * Tách 1 dòng CSV chuẩn (hỗ trợ cả dấu phẩy "," hoặc chấm phẩy ";" của Excel tiếng Việt,
+ * kèm dấu ngoặc kép bao quanh và escape "").
  */
-function parseCsvLine(line: string): string[] {
+function parseCsvLine(line: string, delimiter = ','): string[] {
   const cells: string[] = [];
   let cur = '';
   let inQuotes = false;
@@ -40,7 +43,7 @@ function parseCsvLine(line: string): string[] {
       } else {
         inQuotes = !inQuotes;
       }
-    } else if (ch === ',' && !inQuotes) {
+    } else if (ch === delimiter && !inQuotes) {
       cells.push(cur.trim());
       cur = '';
     } else {
@@ -66,14 +69,59 @@ function validateTabularRows(rows: Array<Array<unknown>>): ImportParseResult {
   );
   const col = (names: string[]) => header.findIndex((h) => names.includes(h));
 
-  const idxOrder = col(['orderindex', 'order', 'stt', 'cau', 'câu']);
-  const idxPrompt = col(['prompttext', 'prompt', 'question', 'cau_hoi', 'câu hỏi']);
-  const idxA = col(['optiona', 'a', 'dap_an_a', 'đáp án a']);
-  const idxB = col(['optionb', 'b', 'dap_an_b', 'đáp án b']);
-  const idxC = col(['optionc', 'c', 'dap_an_c', 'đáp án c']);
-  const idxCorrect = col(['correctkey', 'correct', 'dap_an_dung', 'đáp án đúng']);
-  const idxImage = col(['promptimageurl', 'imageurl', 'image']);
-  const idxAudio = col(['audiourl', 'audio']);
+  const idxOrder = col(['orderindex', 'order', 'stt', 'cau', 'câu', 'số thứ tự', 'so thu tu']);
+  const idxPrompt = col([
+    'prompttext',
+    'prompt',
+    'question',
+    'cau_hoi',
+    'câu hỏi',
+    'nội dung câu hỏi',
+    'noi dung cau hoi',
+    'nội dung',
+  ]);
+  const idxA = col([
+    'optiona',
+    'a',
+    'dap_an_a',
+    'đáp án a',
+    'phương án a',
+    'phuong an a',
+    'lựa chọn a',
+    'lua chon a',
+  ]);
+  const idxB = col([
+    'optionb',
+    'b',
+    'dap_an_b',
+    'đáp án b',
+    'phương án b',
+    'phuong an b',
+    'lựa chọn b',
+    'lua chon b',
+  ]);
+  const idxC = col([
+    'optionc',
+    'c',
+    'dap_an_c',
+    'đáp án c',
+    'phương án c',
+    'phuong an c',
+    'lựa chọn c',
+    'lua chon c',
+  ]);
+  const idxCorrect = col([
+    'correctkey',
+    'correct',
+    'dap_an_dung',
+    'đáp án đúng',
+    'dap_an',
+    'đáp án',
+    'ket_qua',
+    'kết quả',
+  ]);
+  const idxImage = col(['promptimageurl', 'imageurl', 'image', 'ảnh', 'hình ảnh', 'hinh_anh']);
+  const idxAudio = col(['audiourl', 'audio', 'âm thanh', 'am_thanh', 'giọng đọc']);
 
   if (idxPrompt < 0 || idxA < 0 || idxB < 0 || idxC < 0 || idxCorrect < 0) {
     return {
@@ -137,7 +185,10 @@ function validateTabularRows(rows: Array<Array<unknown>>): ImportParseResult {
 export function parseCsvQuestions(csvText: string): ImportParseResult {
   const cleaned = csvText.replace(/^\uFEFF/, '');
   const lines = cleaned.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  const rows = lines.map(parseCsvLine);
+  const firstLine = lines[0] ?? '';
+  const delimiter =
+    parseCsvLine(firstLine, ';').length >= 5 && parseCsvLine(firstLine, ',').length < 5 ? ';' : ',';
+  const rows = lines.map((line) => parseCsvLine(line, delimiter));
   return validateTabularRows(rows);
 }
 
@@ -153,12 +204,14 @@ export function parseJsonQuestions(jsonText: string): ImportParseResult {
     ? raw
     : raw && typeof raw === 'object' && Array.isArray((raw as { items?: unknown }).items)
       ? (raw as { items: unknown[] }).items
-      : null;
+      : raw && typeof raw === 'object' && Array.isArray((raw as { questions?: unknown }).questions)
+        ? (raw as { questions: unknown[] }).questions
+        : null;
 
   if (!list) {
     return {
       items: [],
-      errors: ['JSON phải là mảng câu hỏi [...] hoặc object { "items": [...] }.'],
+      errors: ['JSON phải là mảng câu hỏi [...] hoặc object { "items" / "questions": [...] }.'],
     };
   }
 
@@ -172,8 +225,8 @@ export function parseJsonQuestions(jsonText: string): ImportParseResult {
       return;
     }
     const obj = entry as Record<string, unknown>;
-    const promptText = String(obj.promptText ?? '').trim();
-    const correctKey = normalizeAnswerKey(obj.correctKey);
+    const promptText = String(obj.promptText ?? obj.question ?? '').trim();
+    const correctKey = normalizeAnswerKey(obj.correctKey ?? obj.correct);
     const orderVal = Number(obj.orderIndex ?? rowNum);
     const orderIndex = Number.isInteger(orderVal) && orderVal > 0 ? orderVal : rowNum;
     const rawOpts = Array.isArray(obj.options) ? obj.options : [];
@@ -185,6 +238,14 @@ export function parseJsonQuestions(jsonText: string): ImportParseResult {
       const k = normalizeAnswerKey(oObj.key);
       const t = String(oObj.text ?? '').trim();
       if (k && t) options.push({ key: k, text: t });
+    }
+    if (options.length === 0) {
+      const flatA = String(obj.optionA ?? '').trim();
+      const flatB = String(obj.optionB ?? '').trim();
+      const flatC = String(obj.optionC ?? '').trim();
+      if (flatA) options.push({ key: 'A', text: flatA });
+      if (flatB) options.push({ key: 'B', text: flatB });
+      if (flatC) options.push({ key: 'C', text: flatC });
     }
 
     if (!promptText) {

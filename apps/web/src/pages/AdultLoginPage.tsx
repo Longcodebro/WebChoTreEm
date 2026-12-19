@@ -1,6 +1,6 @@
 import { ArrowRight, Eye, EyeOff, ShieldCheck, Sun } from 'lucide-react';
 import { FormEvent, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../core/auth-context';
 
 export function AdultLoginPage() {
@@ -21,6 +21,8 @@ export function AdultLoginPage() {
       const user = await loginAdult(email, password);
       if (user.role === 'ADMIN') {
         navigate('/dashboard/admin', { replace: true });
+      } else if (user.role === 'CHILD') {
+        navigate('/play', { replace: true });
       } else {
         navigate('/dashboard/journey', { replace: true });
       }
@@ -59,19 +61,19 @@ export function AdultLoginPage() {
           <div className="flex items-start gap-2.5 rounded-2xl bg-white/90 border border-[var(--border-subtle)] p-3.5 text-xs sm:text-sm text-[var(--text-secondary)]">
             <ShieldCheck className="h-5 w-5 text-[var(--primary)] shrink-0 mt-0.5" />
             <span>
-              Tài khoản Quản trị viên, Giáo viên và Phụ huynh do <strong>Admin</strong> tạo và phân
-              quyền tập trung (không mở đăng ký công khai).
+              Tài khoản Học sinh và Giáo viên do <strong>Admin</strong> cấp và phân lớp tập trung
+              (không mở đăng ký công khai).
             </span>
           </div>
         </div>
 
-        {/* Cột phải: Form đăng nhập sạch */}
+        {/* Cột phải: Form đăng nhập chung bằng Email + Mật khẩu */}
         <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
           <h2 className="text-2xl font-extrabold text-[var(--text-primary)] mb-1">
             Đăng nhập tài khoản
           </h2>
           <p className="text-sm text-[var(--text-secondary)] mb-6">
-            Quản trị viên · Giáo viên · Phụ huynh
+            Học sinh · Giáo viên · Quản trị viên
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -85,7 +87,7 @@ export function AdultLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="giaovien@vuonquyencuabe.vn"
+                placeholder="email@truongmamnon.edu.vn"
                 className="w-full min-h-12 rounded-2xl border-2 border-[var(--border-subtle)] px-4 text-base focus:border-[var(--primary)] focus:outline-none"
               />
             </div>
@@ -130,44 +132,6 @@ export function AdultLoginPage() {
               <ArrowRight className="h-5 w-5" />
             </button>
           </form>
-
-          {/* Gợi ý nhanh tài khoản mẫu ở môi trường dev */}
-          {import.meta.env.DEV && (
-            <div className="mt-5 rounded-2xl bg-[var(--surface-muted)] p-3.5">
-              <p className="text-xs font-bold text-[var(--text-secondary)] mb-2">
-                Điền nhanh tài khoản thử nghiệm (Dev):
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { label: 'Admin', e: 'admin@vuonquyencuabe.vn', p: 'Admin123!' },
-                  { label: 'Giáo viên', e: 'giaovien@vuonquyencuabe.vn', p: 'Teacher123!' },
-                  { label: 'Phụ huynh', e: 'phuhuynh@vuonquyencuabe.vn', p: 'Parent123!' },
-                ].map((acc) => (
-                  <button
-                    key={acc.label}
-                    type="button"
-                    onClick={() => {
-                      setEmail(acc.e);
-                      setPassword(acc.p);
-                    }}
-                    className="rounded-full border border-[var(--border-strong)] bg-white px-3 py-1 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--primary)]"
-                  >
-                    {acc.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div className="mt-6 pt-5 border-t border-[var(--border-subtle)] text-center">
-            <Link
-              to="/play/join"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-[var(--border-subtle)] bg-[var(--surface-hero)]/60 px-6 py-2 text-sm font-extrabold text-[var(--text-primary)] hover:border-[var(--primary)]"
-            >
-              Vào lớp học bằng Mã lớp
-              <ArrowRight className="h-4 w-4 text-[var(--primary)]" />
-            </Link>
-          </div>
         </div>
       </div>
     </div>

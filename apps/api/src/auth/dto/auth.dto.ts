@@ -1,4 +1,17 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsString, Length, MinLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsBoolean,
+  IsEmail,
+  IsIn,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  Min,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 
 export class AdultLoginDto {
   @IsEmail()
@@ -15,40 +28,61 @@ export class RefreshTokenDto {
   refreshToken!: string;
 }
 
-export class LookupClassDto {
-  @IsString()
-  @Length(4, 12)
-  joinCode!: string;
+export class ChildPreferencesDto {
+  @IsOptional()
+  @IsIn(['normal', 'large', 'xlarge'])
+  fontSizeScale?: 'normal' | 'large' | 'xlarge';
+
+  @IsOptional()
+  @IsIn(['female', 'male'])
+  voiceGender?: 'female' | 'male';
+
+  @IsOptional()
+  @IsIn(['slow', 'normal', 'fast'])
+  speechRate?: 'slow' | 'normal' | 'fast';
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  voiceVolume?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  sfxEnabled?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  autoReadPrompt?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  hoverReadOptions?: boolean;
 }
 
-export class ChildLoginDto {
-  @IsString()
-  @Length(4, 12)
-  joinCode!: string;
-
+export class UpdateChildSettingsDto {
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
-  childId!: string;
+  displayName?: string;
 
   @IsOptional()
   @IsString()
-  pin?: string;
-}
-
-export class EnterChildModeDto {
-  @IsString()
   @IsNotEmpty()
-  childId!: string;
+  avatarKey?: string;
 
-  /** Bắt buộc khi người lớn chưa từng thiết lập mã PIN thoát Góc của bé */
   @IsOptional()
-  @IsString()
-  @Length(4, 8)
-  setupExitPin?: string;
+  @ValidateNested()
+  @Type(() => ChildPreferencesDto)
+  settings?: ChildPreferencesDto;
 }
 
-export class ExitChildModeDto {
+export class ChangePasswordDto {
   @IsString()
-  @Length(4, 8)
-  exitPin!: string;
+  @MinLength(6)
+  currentPassword!: string;
+
+  @IsString()
+  @MinLength(8)
+  newPassword!: string;
 }

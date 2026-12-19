@@ -13,6 +13,7 @@ import {
   Music,
   Palette,
   Rocket,
+  RotateCcw,
   Sparkles,
   Star,
   Sun,
@@ -61,6 +62,7 @@ export function EggPickerScene({
   solvedIds,
   muted,
   onToggleMute,
+  onRestart,
   onBack,
   onSelectQuestion,
 }: GameSceneProps) {
@@ -214,6 +216,19 @@ export function EggPickerScene({
                 );
               })}
             </div>
+
+            {onRestart && solvedIds.size > 0 && (
+              <button
+                type="button"
+                onClick={onRestart}
+                aria-label="Chơi lại từ đầu"
+                title="Chơi lại từ đầu"
+                className="inline-flex h-12 w-12 sm:w-auto sm:px-3.5 items-center justify-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white text-xs sm:text-sm font-bold text-[var(--text-primary)] hover:border-[var(--primary)]"
+              >
+                <RotateCcw className="h-5 w-5 text-[var(--primary)]" />
+                <span className="hidden lg:inline">Chơi lại</span>
+              </button>
+            )}
 
             <button
               type="button"

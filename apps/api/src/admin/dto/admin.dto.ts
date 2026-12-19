@@ -1,9 +1,7 @@
-import { ChildPinType, UserRole } from '@prisma/client';
+import { UserRole } from '@prisma/client';
 import {
-  IsArray,
   IsBoolean,
   IsEmail,
-  IsEnum,
   IsIn,
   IsNotEmpty,
   IsOptional,
@@ -24,16 +22,18 @@ export class CreateAdultUserDto {
   @IsNotEmpty()
   fullName!: string;
 
-  @IsIn([UserRole.ADMIN, UserRole.TEACHER, UserRole.PARENT])
+  @IsIn([UserRole.ADMIN, UserRole.TEACHER])
   role!: UserRole;
-
-  @IsOptional()
-  @IsString()
-  @Length(4, 8)
-  exitPin?: string;
 }
 
 export class CreateChildUserDto {
+  @IsEmail()
+  email!: string;
+
+  @IsString()
+  @MinLength(6)
+  password!: string;
+
   @IsString()
   @IsNotEmpty()
   fullName!: string;
@@ -47,26 +47,12 @@ export class CreateChildUserDto {
   avatarKey?: string;
 
   @IsOptional()
-  @IsEnum(ChildPinType)
-  pinType?: ChildPinType;
-
-  @IsOptional()
-  @IsString()
-  @Length(2, 32)
-  pin?: string;
-
-  @IsOptional()
   @IsString()
   ageGroup?: string;
 
   @IsOptional()
   @IsString()
   classId?: string;
-
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  parentIds?: string[];
 }
 
 export class ToggleUserStatusDto {
@@ -87,14 +73,4 @@ export class CreateClassroomDto {
   @IsString()
   @Length(4, 12)
   joinCode?: string;
-}
-
-export class ParentChildLinkDto {
-  @IsString()
-  @IsNotEmpty()
-  parentId!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  childId!: string;
 }

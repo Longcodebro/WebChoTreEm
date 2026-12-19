@@ -1,8 +1,8 @@
 # Project Progress — WebChoTreEm
 
 > **Last Updated:** 2026-12-19  
-> **Current Branch:** `feat/phase-1-2-stitch-and-backend`  
-> **Current Status:** **ALL PHASES (0–5) COMPLETED & VERIFIED** — Ready for Long's review, Git commit/push, and cloud deployment using `docs/deploy/CLOUD_DEPLOY_GUIDE.md`.
+> **Current Branch:** `feat/adr-016-child-settings`
+> **Current Status:** **UX+ (`ADR-016`) COMPLETED & VERIFIED** — Child/Parent unified (`CHILD` role, Email+Password login, `Nhật kí hành trình`, `Cài đặt`, hover-to-read, and `Chơi lại` replay). Database is reset clean (`0` classes/lectures) for Long's demo; **Teacher & Admin portal refinements** are queued next with the incoming AI.
 
 ---
 
@@ -20,10 +20,15 @@
 | RBAC+ | Strict Admin vs Teacher Split & Sticky Sidebar (`ADR-014`) | ✅ Done | [log](logs/2026-12-19-rbac-split-and-sticky-sidebar.md) | Admin = Accounts/Classes + Game Catalog only (403 on lessons/questions/stats); Teacher = Per-class games, question packs (with 1-click clone), stats & CSV; unified sticky left sidebar for Admin/Teacher/Parent |
 | EDU+ | Unified Teacher Games/Questions, Cloning, Lifecycle & Leaderboard (`ADR-015`) | ✅ Done | [log](logs/2026-12-19-unified-teacher-games-leaderboard.md) | Removed Teacher Child Mode (Parent-only); consolidated class game CRUD + inline question bank into `Trò chơi & Câu hỏi` (duplicate, custom title, S3 cover upload, short timer, Hide/Archive/Restore/Delete); added Achievement Score & Gold/Silver/Bronze Leaderboard (`Thống kê & Thành tích`) with mobile card view & empty-class handling; 6/6 E2E + full 4-role Desktop/Mobile Playwright QA PASS |
 | UI+ | Long-Name Resilience, Scale Pagination & Teacher Master–Detail Layout | ✅ Done | [log](logs/2026-12-19-ui-scale-master-detail-stress-qa.md) | Shared `PaginationBar`, Admin 3-tab layout (`Tài khoản`, `Lớp học`, `Trò chơi`) + `table-fixed` + `+N` link pills + mobile cards, Teacher Master–Detail 2-column workspace (`Trò chơi & Câu hỏi`) + mobile 2-step detail view, Leaderboard & Progress search/pagination, Child `PlayHub` (6/page `≥56px`) & `ChildJoin` (9/page) visual pagination; verified with extreme stress-test (`13` classes, `14` kids, `13` games, 55+ char names, Desktop `1440px` & Mobile `390px`) |
+| UX+ | 3-Role Unified Child/Parent Account, Hover-to-Read, Account Settings, Replay & Clean Demo Reset (`ADR-016`) | ✅ Done | [log](logs/2026-12-19-child-parent-unified-settings-hover-read.md) | Removed 4 excess `isComingSoon` games (strictly 3 core games); merged Child+Parent into single Email+Password `CHILD` role; added `Nhật kí hành trình` (`/play/journey` via `GET /analytics/journey`), `Cài đặt` (`/play/settings` DB-persisted font size, Female/Male voice, speed, volume, SFX, hover-read, profile & password), and full `Chơi lại` (`forceRestart`) replay; `QuizModal` reads prompt on open and reads option only on mouse hover; DB wiped clean (`npm run reset:clean`) for live demo |
 
 ---
 
-## Exact Next Step (For Long / Next Session)
-1. Review live app locally at `http://localhost:5173` (API Swagger `http://localhost:4000/docs`) and verify the 90-question answer review sheet in `docs/content/90-questions-answer-review.md`.
-2. Verify your **GitHub SSH alias** before committing and pushing `feat/phase-1-2-stitch-and-backend` to GitHub.
-3. Follow `docs/deploy/CLOUD_DEPLOY_GUIDE.md` when ready to deploy to Neon + Cloudflare R2 + Render + Vercel.
+## Exact Next Step (For Long / Next AI Session)
+1. **Incoming AI (Codex):** Read `AGENTS.md`, `docs/PROGRESS.md`, `docs/DECISIONS.md` (`ADR-016`), and `docs/logs/2026-12-19-child-parent-unified-settings-hover-read.md` first.
+2. **Next Scope (Teacher & Admin):** Long has completed Child + Parent adjustments (`ADR-016`) and will next request adjustments on the **Teacher** (`/dashboard/journey`, `/dashboard/questions`) and **Admin** (`/dashboard/admin`) portals (note: `docs/user-guides/` also still references the old `PARENT` role / join-code flow and should be updated once Teacher & Admin changes are finalized).
+3. **Local Environment State:**
+   - Docker Postgres (`:5432`), RustFS S3 (`:9000`), and `vuonquyen-api` (`:4000`, rebuilt) are running; Vite dev server (`npm run dev:web`, `:5173`) can be started if not running.
+   - Database is intentionally clean (`0` classes, `0` teachers/students, `0` packs/questions, `3` core games, `1` Admin: `admin@vuonquyencuabe.vn` / `Admin123!`). Do **not** run `seed:dev` or `seed:questions` unless Long asks.
+4. **GitHub:** UX+ changes are committed and pushed on `feat/adr-016-child-settings`; keep this branch separate until Long explicitly requests a merge. `origin` uses SSH alias `github-bro`; verify the intended GitHub account before future pushes.
+5. **Deployment:** Follow `docs/deploy/CLOUD_DEPLOY_GUIDE.md` for Neon + Cloudflare R2 + Render + Vercel when requested.

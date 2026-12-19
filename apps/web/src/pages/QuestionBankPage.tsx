@@ -662,6 +662,13 @@ export function QuestionBankPage() {
         </div>
       </div>
 
+      {!loading && classes.length === 0 && (
+        <div className="rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--surface-hero)]/60 p-4 text-sm font-bold text-[var(--text-secondary)]">
+          Tài khoản Giáo viên này chưa được Admin gán lớp học nào. Sau khi Admin tạo lớp và gán bạn
+          phụ trách, bạn sẽ có thể tạo trò chơi và nạp bài giảng ngay tại đây.
+        </div>
+      )}
+
       {toast && (
         <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[var(--primary)] bg-[var(--status-success-soft)] px-4 py-3 text-sm font-bold text-[var(--primary)]">
           <span className="inline-flex items-center gap-2 min-w-0 break-words">

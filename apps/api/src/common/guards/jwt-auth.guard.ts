@@ -8,8 +8,6 @@ interface JwtPayload {
   sub: string;
   role: AuthUser['role'];
   fullName: string;
-  isChildModeLocked?: boolean;
-  actingChildId?: string | null;
   familyId: string;
 }
 
@@ -36,8 +34,6 @@ export class JwtAuthGuard implements CanActivate {
         userId: payload.sub,
         role: payload.role,
         fullName: payload.fullName,
-        isChildModeLocked: Boolean(payload.isChildModeLocked),
-        actingChildId: payload.actingChildId ?? null,
         tokenFamilyId: payload.familyId,
       };
       return true;

@@ -1,24 +1,17 @@
 import {
   BadRequestException,
-  ForbiddenException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { ChildPinType, User, UserRole } from '@prisma/client';
+import { Prisma, User, UserRole } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import * as crypto from 'node:crypto';
 import { AuthUser } from '../common/types/auth-user.type';
 import { PrismaService } from '../prisma/prisma.service';
-import {
-  AdultLoginDto,
-  ChildLoginDto,
-  EnterChildModeDto,
-  ExitChildModeDto,
-  LookupClassDto,
-} from './dto/auth.dto';
+import { AdultLoginDto, ChangePasswordDto, UpdateChildSettingsDto } from './dto/auth.dto';
 
 export interface TokenPairResponse {
   accessToken: string;
@@ -28,8 +21,6 @@ export interface TokenPairResponse {
     role: UserRole;
     fullName: string;
     email: string | null;
-    isChildModeLocked: boolean;
-    actingChildId: string | null;
   };
 }
 
@@ -47,27 +38,14 @@ export class AuthService {
 
   private async issueTokens(
     user: User,
-    opts: {
-      familyId?: string;
-      isChildModeLocked?: boolean;
-      actingChildId?: string | null;
-    } = {},
+    opts: { familyId?: string } = {},
   ): Promise<TokenPairResponse> {
     const familyId = opts.familyId ?? crypto.randomUUID();
-    const isChildModeLocked = Boolean(opts.isChildModeLocked);
-    const actingChildId =
-      opts.actingChildId !== undefined
-        ? opts.actingChildId
-        : user.role === UserRole.CHILD
-          ? user.id
-          : null;
 
     const accessPayload = {
       sub: user.id,
       role: user.role,
       fullName: user.fullName,
-      isChildModeLocked,
-      actingChildId,
       familyId,
     };
 
@@ -85,8 +63,6 @@ export class AuthService {
         userId: user.id,
         tokenHash: this.hashToken(rawRefreshToken),
         familyId,
-        isChildModeLocked,
-        actingChildId,
         expiresAt,
       },
     });
@@ -99,17 +75,19 @@ export class AuthService {
         role: user.role,
         fullName: user.fullName,
         email: user.email,
-        isChildModeLocked,
-        actingChildId,
       },
     };
   }
 
-  async loginAdult(dto: AdultLoginDto): Promise<TokenPairResponse> {
+  /**
+   * Đăng nhập thống nhất bằng Email + Mật khẩu cho cả 3 vai trò:
+   * CHILD (tài khoản Học sinh dùng chung với Phụ huynh), TEACHER và ADMIN.
+   */
+  async login(dto: AdultLoginDto): Promise<TokenPairResponse> {
     const email = dto.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
 
-    if (!user || !user.isActive || !user.passwordHash || user.role === UserRole.CHILD) {
+    if (!user || !user.isActive || !user.passwordHash) {
       throw new UnauthorizedException('Email hoặc mật khẩu không đúng.');
     }
 
@@ -119,141 +97,6 @@ export class AuthService {
     }
 
     return this.issueTokens(user);
-  }
-
-  async lookupClassForChild(dto: LookupClassDto) {
-    const joinCode = dto.joinCode.trim().toUpperCase();
-    const classroom = await this.prisma.classroom.findUnique({
-      where: { joinCode },
-      include: {
-        children: {
-          where: { user: { isActive: true } },
-          orderBy: { displayName: 'asc' },
-          select: {
-            userId: true,
-            displayName: true,
-            avatarKey: true,
-            pinType: true,
-          },
-        },
-      },
-    });
-
-    if (!classroom || !classroom.isActive) {
-      throw new NotFoundException('Không tìm thấy lớp học với mã lớp này.');
-    }
-
-    // Chỉ trả biệt danh + avatar, không trả họ tên đầy đủ hoặc mã định danh nhạy cảm
-    return {
-      classId: classroom.id,
-      className: classroom.name,
-      joinCode: classroom.joinCode,
-      children: classroom.children.map((c) => ({
-        childId: c.userId,
-        displayName: c.displayName,
-        avatarKey: c.avatarKey,
-        pinType: c.pinType,
-      })),
-    };
-  }
-
-  async loginChild(dto: ChildLoginDto): Promise<TokenPairResponse> {
-    const joinCode = dto.joinCode.trim().toUpperCase();
-    const classroom = await this.prisma.classroom.findUnique({ where: { joinCode } });
-    if (!classroom || !classroom.isActive) {
-      throw new UnauthorizedException('Mã lớp không hợp lệ.');
-    }
-
-    const child = await this.prisma.user.findUnique({
-      where: { id: dto.childId },
-      include: { childProfile: true },
-    });
-
-    if (
-      !child ||
-      !child.isActive ||
-      child.role !== UserRole.CHILD ||
-      !child.childProfile ||
-      child.childProfile.classId !== classroom.id
-    ) {
-      throw new UnauthorizedException('Không tìm thấy hồ sơ của bé trong lớp này.');
-    }
-
-    if (child.childProfile.pinType !== ChildPinType.NONE) {
-      if (!dto.pin || !child.childProfile.pinHash) {
-        throw new UnauthorizedException('Bé cần nhập mã PIN để vào vườn chơi nhé.');
-      }
-      const pinOk = await bcrypt.compare(dto.pin, child.childProfile.pinHash);
-      if (!pinOk) {
-        throw new UnauthorizedException('Mã PIN chưa đúng rồi! Bé thử lại nhé.');
-      }
-    }
-
-    return this.issueTokens(child, { actingChildId: child.id });
-  }
-
-  async enterChildMode(actor: AuthUser, dto: EnterChildModeDto): Promise<TokenPairResponse> {
-    if (actor.role === UserRole.CHILD) {
-      throw new ForbiddenException('Tài khoản trẻ em đã ở chế độ chơi.');
-    }
-
-    const adult = await this.prisma.user.findUnique({ where: { id: actor.userId } });
-    if (!adult || !adult.isActive) {
-      throw new UnauthorizedException('Tài khoản không hợp lệ.');
-    }
-
-    await this.assertAdultCanLaunchChild(actor, dto.childId);
-
-    // Đảm bảo người lớn có mã PIN thoát Góc của bé trước khi khóa phiên
-    if (!adult.exitPinHash) {
-      if (!dto.setupExitPin) {
-        throw new BadRequestException(
-          'Vui lòng thiết lập mã PIN 4-8 ký tự (setupExitPin) để bảo vệ khi thoát Góc của bé.',
-        );
-      }
-      const exitPinHash = await bcrypt.hash(dto.setupExitPin, 10);
-      await this.prisma.user.update({
-        where: { id: adult.id },
-        data: { exitPinHash },
-      });
-    }
-
-    // Thu hồi chuỗi token người lớn cũ để không dùng song song khi đang khóa Góc của bé
-    await this.prisma.refreshToken.updateMany({
-      where: { familyId: actor.tokenFamilyId, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
-
-    return this.issueTokens(adult, {
-      isChildModeLocked: true,
-      actingChildId: dto.childId,
-    });
-  }
-
-  async exitChildMode(actor: AuthUser, dto: ExitChildModeDto): Promise<TokenPairResponse> {
-    if (!actor.isChildModeLocked) {
-      throw new BadRequestException('Phiên hiện tại không ở chế độ khóa Góc của bé.');
-    }
-
-    const adult = await this.prisma.user.findUnique({ where: { id: actor.userId } });
-    if (!adult || !adult.exitPinHash) {
-      throw new UnauthorizedException('Không thể xác thực mã PIN người lớn.');
-    }
-
-    const pinOk = await bcrypt.compare(dto.exitPin, adult.exitPinHash);
-    if (!pinOk) {
-      throw new UnauthorizedException('Mã PIN thoát Góc của bé không đúng.');
-    }
-
-    await this.prisma.refreshToken.updateMany({
-      where: { familyId: actor.tokenFamilyId, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
-
-    return this.issueTokens(adult, {
-      isChildModeLocked: false,
-      actingChildId: null,
-    });
   }
 
   async refresh(rawRefreshToken: string): Promise<TokenPairResponse> {
@@ -267,7 +110,6 @@ export class AuthService {
       throw new UnauthorizedException('Refresh token không hợp lệ.');
     }
 
-    // Phát hiện dùng lại refresh token đã thu hồi -> thu hồi toàn bộ chuỗi family để chống đánh cắp
     if (stored.revokedAt) {
       await this.prisma.refreshToken.updateMany({
         where: { familyId: stored.familyId, revokedAt: null },
@@ -285,12 +127,7 @@ export class AuthService {
       data: { revokedAt: new Date() },
     });
 
-    // Giữ nguyên trạng thái khóa Góc của bé qua mỗi lần refresh (trẻ tải lại trang không thoát được)
-    return this.issueTokens(stored.user, {
-      familyId: stored.familyId,
-      isChildModeLocked: stored.isChildModeLocked,
-      actingChildId: stored.actingChildId,
-    });
+    return this.issueTokens(stored.user, { familyId: stored.familyId });
   }
 
   async logout(rawRefreshToken: string): Promise<{ success: true }> {
@@ -320,6 +157,8 @@ export class AuthService {
             displayName: true,
             avatarKey: true,
             classId: true,
+            settingsJson: true,
+            classroom: { select: { id: true, name: true } },
           },
         },
       },
@@ -327,35 +166,70 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException('Không tìm thấy tài khoản.');
     }
-    return {
-      ...user,
-      isChildModeLocked: actor.isChildModeLocked,
-      actingChildId: actor.actingChildId,
-    };
+    return user;
   }
 
-  private async assertAdultCanLaunchChild(actor: AuthUser, childId: string): Promise<void> {
-    const child = await this.prisma.childProfile.findUnique({
-      where: { userId: childId },
-      include: { classroom: true },
+  /**
+   * Cập nhật hồ sơ bé (biệt danh, hình đại diện) và cấu hình cài đặt cá nhân hóa (cỡ chữ, giọng đọc, âm thanh...) lưu theo tài khoản trên DB.
+   */
+  async updateChildSettings(actor: AuthUser, dto: UpdateChildSettingsDto) {
+    const existing = await this.prisma.childProfile.findUnique({
+      where: { userId: actor.userId },
     });
-    if (!child) {
-      throw new NotFoundException('Không tìm thấy hồ sơ trẻ em.');
+    if (!existing) {
+      throw new NotFoundException('Không tìm thấy hồ sơ học sinh.');
     }
 
-    if (actor.role === UserRole.ADMIN || actor.role === UserRole.TEACHER) {
-      throw new ForbiddenException(
-        'Chỉ Phụ huynh mới được bật Góc của bé trên thiết bị cá nhân. Trẻ ở lớp tự vào bằng mã lớp và tài khoản của bé.',
-      );
+    const prevSettings =
+      existing.settingsJson && typeof existing.settingsJson === 'object'
+        ? (existing.settingsJson as Record<string, unknown>)
+        : {};
+
+    const mergedSettings = dto.settings
+      ? ({ ...prevSettings, ...dto.settings } as Prisma.InputJsonValue)
+      : undefined;
+
+    const updated = await this.prisma.childProfile.update({
+      where: { userId: actor.userId },
+      data: {
+        ...(dto.displayName !== undefined ? { displayName: dto.displayName.trim() } : {}),
+        ...(dto.avatarKey !== undefined ? { avatarKey: dto.avatarKey.trim() } : {}),
+        ...(mergedSettings !== undefined ? { settingsJson: mergedSettings } : {}),
+      },
+      select: {
+        userId: true,
+        studentCode: true,
+        displayName: true,
+        avatarKey: true,
+        classId: true,
+        settingsJson: true,
+      },
+    });
+
+    return updated;
+  }
+
+  async changePassword(actor: AuthUser, dto: ChangePasswordDto) {
+    const user = await this.prisma.user.findUnique({ where: { id: actor.userId } });
+    if (!user || !user.passwordHash) {
+      throw new UnauthorizedException('Không tìm thấy thông tin xác thực của tài khoản.');
     }
 
-    if (actor.role === UserRole.PARENT) {
-      const link = await this.prisma.parentChildLink.findUnique({
-        where: { parentId_childId: { parentId: actor.userId, childId } },
-      });
-      if (!link) {
-        throw new ForbiddenException('Phụ huynh chỉ được bật Góc của bé cho con được liên kết.');
-      }
+    const matched = await bcrypt.compare(dto.currentPassword, user.passwordHash);
+    if (!matched) {
+      throw new BadRequestException('Mật khẩu hiện tại chưa đúng.');
     }
+
+    if (dto.currentPassword === dto.newPassword) {
+      throw new BadRequestException('Mật khẩu mới cần khác với mật khẩu hiện tại.');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, 10);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash },
+    });
+
+    return { success: true };
   }
 }

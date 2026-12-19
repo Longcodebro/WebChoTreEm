@@ -22,11 +22,10 @@ export class AnalyticsService {
   constructor(private readonly prisma: PrismaService) {}
 
   private resolveActingChildId(actor: AuthUser): string {
-    const childId = actor.actingChildId ?? (actor.role === UserRole.CHILD ? actor.userId : null);
-    if (!childId) {
-      throw new ForbiddenException('Chỉ trẻ em hoặc phiên Góc của bé mới được gửi lượt chơi.');
+    if (actor.role !== UserRole.CHILD) {
+      throw new ForbiddenException('Chỉ tài khoản học sinh mới được gửi lượt chơi.');
     }
-    return childId;
+    return actor.userId;
   }
 
   /**
@@ -64,20 +63,45 @@ export class AnalyticsService {
     const session = await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`${childId}:${assignment.id}`}))`;
 
-      const existing = await tx.playSession.findFirst({
-        where: {
-          childId,
-          assignmentId: assignment.id,
-          status: PlaySessionStatus.IN_PROGRESS,
-        },
-        include: {
-          attempts: { where: { isCorrect: true }, select: { questionId: true } },
-        },
-        orderBy: [{ answeredCount: 'desc' }, { startedAt: 'desc' }],
-      });
+      // Khi bé bấm "Chơi lại": khép lại phiên IN_PROGRESS cũ (giữ nguyên lịch sử lượt trả lời) để mở phiên mới từ câu 1
+      if (dto.forceRestart) {
+        await tx.playSession.updateMany({
+          where: {
+            childId,
+            assignmentId: assignment.id,
+            status: PlaySessionStatus.IN_PROGRESS,
+          },
+          data: {
+            status: PlaySessionStatus.COMPLETED,
+            completedAt: new Date(),
+          },
+        });
+      } else {
+        const existing = await tx.playSession.findFirst({
+          where: {
+            childId,
+            assignmentId: assignment.id,
+            status: PlaySessionStatus.IN_PROGRESS,
+          },
+          include: {
+            attempts: { where: { isCorrect: true }, select: { questionId: true } },
+          },
+          orderBy: [{ answeredCount: 'desc' }, { startedAt: 'desc' }],
+        });
 
-      if (existing) {
-        return existing;
+        if (existing) {
+          // Đồng bộ lại totalQuestions nếu giáo viên vừa nạp hoặc bổ sung câu hỏi cho bộ đề mới tạo
+          if (existing.totalQuestions !== assignment.pack.questions.length) {
+            return tx.playSession.update({
+              where: { id: existing.id },
+              data: { totalQuestions: assignment.pack.questions.length },
+              include: {
+                attempts: { where: { isCorrect: true }, select: { questionId: true } },
+              },
+            });
+          }
+          return existing;
+        }
       }
 
       return tx.playSession.create({
@@ -255,12 +279,8 @@ export class AnalyticsService {
       return profiles.map((p) => p.userId);
     }
 
-    if (actor.role === UserRole.PARENT) {
-      const links = await this.prisma.parentChildLink.findMany({
-        where: { parentId: actor.userId },
-        select: { childId: true },
-      });
-      return links.map((l) => l.childId);
+    if (actor.role === UserRole.CHILD) {
+      return [actor.userId];
     }
 
     return [actor.userId];
@@ -298,7 +318,7 @@ export class AnalyticsService {
       ...(filterAssignmentId ? { assignmentId: filterAssignmentId } : {}),
     };
 
-    const [childProfiles, teacherAssignments, games, sessions, wrongAttempts, speedAgg] =
+    const [childProfiles, teacherAssignments, sessions, wrongAttempts, speedAgg] =
       await Promise.all([
         this.prisma.childProfile.findMany({
           where: { userId: { in: allowedChildIds } },
@@ -314,14 +334,13 @@ export class AnalyticsService {
                 classId: { in: filterClassId ? [filterClassId] : managedClassIds },
               },
               include: {
-                game: { select: { id: true, key: true, name: true } },
+                game: { select: { id: true, key: true, name: true, iconKey: true } },
                 classroom: { select: { id: true, name: true } },
                 pack: { select: { _count: { select: { questions: true } } } },
               },
               orderBy: { createdAt: 'desc' },
             })
           : Promise.resolve([]),
-        this.prisma.game.findMany({ orderBy: { sortOrder: 'asc' } }),
         this.prisma.playSession.findMany({
           where: sessionWhere,
           include: {
@@ -427,7 +446,10 @@ export class AnalyticsService {
         const answered = bests.reduce((acc, s) => acc + s.answeredCount, 0);
         const firstTry = bests.reduce((acc, s) => acc + s.firstTryCorrectCount, 0);
         const retryCorrect = Math.max(0, answered - firstTry);
-        const completedGames = bests.filter((s) => s.status === PlaySessionStatus.COMPLETED).length;
+        // Không thưởng hoàn thành cho phiên dở dang được đóng lại khi trẻ bấm chơi lại.
+        const completedGames = bests.filter(
+          (s) => s.status === PlaySessionStatus.COMPLETED && s.answeredCount >= s.totalQuestions,
+        ).length;
         const totalScore = firstTry * 10 + retryCorrect * 5 + completedGames * 20;
         const accuracyPct = answered > 0 ? Math.round((firstTry / answered) * 100) : 0;
         const sp = speedByChild.get(cp.userId);
@@ -510,7 +532,30 @@ export class AnalyticsService {
         wrongCount: item.wrongCount,
       }));
 
-    // Giáo viên luôn xem tiến độ theo đúng danh sách trò chơi thực tế của lớp (lớp trống trả [] thay vì fallback danh mục chung)
+    // Với CHILD (tài khoản Học sinh dùng chung với Phụ huynh): lấy đúng danh sách trò chơi đang mở của lớp bé
+    const childOwnClassId = childProfiles[0]?.classId ?? null;
+    const childClassAssignments =
+      actor.role === UserRole.CHILD
+        ? await this.prisma.gameAssignment.findMany({
+            where: {
+              status: AssignmentStatus.ACTIVE,
+              isActive: true,
+              game: { isComingSoon: false },
+              OR: [
+                { childId: actor.userId },
+                ...(childOwnClassId ? [{ classId: childOwnClassId }] : []),
+              ],
+            },
+            include: {
+              game: { select: { id: true, key: true, name: true, iconKey: true } },
+              classroom: { select: { id: true, name: true } },
+              pack: { select: { _count: { select: { questions: true } } } },
+            },
+            orderBy: [{ game: { sortOrder: 'asc' } }, { createdAt: 'desc' }],
+          })
+        : [];
+
+    // Cả Giáo viên và Học sinh/Phụ huynh đều xem tiến độ theo đúng danh sách trò chơi thực tế của lớp
     const gardenProgress =
       actor.role === UserRole.TEACHER
         ? teacherAssignments
@@ -536,6 +581,7 @@ export class AnalyticsService {
               return {
                 assignmentId: a.id,
                 gameKey: a.game.key,
+                iconKey: a.game.iconKey,
                 gameName: a.customTitle?.trim() || a.game.name,
                 className: a.classroom?.name ?? null,
                 status: a.status,
@@ -545,39 +591,24 @@ export class AnalyticsService {
                 lastPlayedAt: latest?.completedAt ?? latest?.startedAt ?? null,
               };
             })
-        : games.map((g) => {
-            const gameSessions = sessions.filter((s) => s.assignment.gameId === g.id);
-            const bestByChild = new Map<string, (typeof gameSessions)[number]>();
-            for (const s of gameSessions) {
-              const prev = bestByChild.get(s.childId);
-              if (!prev || s.answeredCount > prev.answeredCount) {
-                bestByChild.set(s.childId, s);
-              }
-            }
-            const childBests = Array.from(bestByChild.values());
-            const latest = gameSessions[0] ?? null;
-            const avgCompleted =
-              childBests.length > 0
-                ? Math.round(
-                    childBests.reduce((acc, s) => acc + s.answeredCount, 0) /
-                      Math.max(1, targetIds.length),
-                  )
-                : 0;
-            const refTotal =
-              childBests.length > 0
-                ? Math.round(
-                    childBests.reduce((acc, s) => acc + s.totalQuestions, 0) / childBests.length,
-                  )
-                : 30;
+        : childClassAssignments.map((a) => {
+            const aSessions = sessions.filter((s) => s.assignmentId === a.id);
+            const inProgress =
+              aSessions.find((s) => s.status === PlaySessionStatus.IN_PROGRESS) ?? null;
+            const bestAnswered = aSessions.reduce((max, s) => Math.max(max, s.answeredCount), 0);
+            const latest = aSessions[0] ?? null;
+            const effectiveCompleted =
+              inProgress && inProgress.answeredCount > 0 ? inProgress.answeredCount : bestAnswered;
             return {
-              assignmentId: null,
-              gameKey: g.key,
-              gameName: g.name,
-              className: null,
-              status: AssignmentStatus.ACTIVE,
-              isComingSoon: g.isComingSoon,
-              completedQuestions: avgCompleted,
-              totalQuestions: refTotal,
+              assignmentId: a.id,
+              gameKey: a.game.key,
+              iconKey: a.game.iconKey,
+              gameName: a.customTitle?.trim() || a.game.name,
+              className: a.classroom?.name ?? null,
+              status: a.status,
+              isComingSoon: false,
+              completedQuestions: effectiveCompleted,
+              totalQuestions: a.pack._count.questions,
               lastPlayedAt: latest?.completedAt ?? latest?.startedAt ?? null,
             };
           });

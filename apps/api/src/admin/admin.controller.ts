@@ -1,14 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UserRole } from '@prisma/client';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -19,7 +9,6 @@ import {
   CreateAdultUserDto,
   CreateChildUserDto,
   CreateClassroomDto,
-  ParentChildLinkDto,
   ToggleUserStatusDto,
 } from './dto/admin.dto';
 
@@ -64,15 +53,5 @@ export class AdminController {
   @Patch('classes/:classId/children/:childId')
   assignChild(@Param('classId') classId: string, @Param('childId') childId: string) {
     return this.adminService.assignChildToClass(classId, childId);
-  }
-
-  @Post('links/parent-child')
-  linkParentChild(@Body() dto: ParentChildLinkDto) {
-    return this.adminService.linkParentChild(dto);
-  }
-
-  @Delete('links/parent-child')
-  unlinkParentChild(@Body() dto: ParentChildLinkDto) {
-    return this.adminService.unlinkParentChild(dto);
   }
 }

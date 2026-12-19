@@ -2,6 +2,11 @@ import type { AnswerKey } from '@webchotreem/shared-types';
 import { ArrowRight, CheckCircle2, Circle, Heart, RotateCcw, Star, Volume2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audioManager } from '../core/audio-manager';
+import {
+  getOptionTextSizeClass,
+  getPromptTextSizeClass,
+  useChildSettings,
+} from '../core/child-settings-context';
 import type { AttemptResult, PlayQuestion } from './game-types';
 import { resolveOptionVisual } from './option-visuals';
 
@@ -19,14 +24,10 @@ interface QuizModalProps {
   onClose: () => void;
 }
 
-// 3 hình khối màu sắc trực quan thay cho chữ cái A/B/C giúp trẻ 3–6 tuổi nhận diện và nhớ theo giọng đọc
-const OPTION_SHAPES: Record<
-  AnswerKey,
-  { bg: string; color: string; voiceName: string; Icon: typeof Circle }
-> = {
-  A: { bg: 'bg-sky-100', color: 'text-sky-600', voiceName: 'Hình tròn xanh', Icon: Circle },
-  B: { bg: 'bg-amber-100', color: 'text-amber-600', voiceName: 'Ngôi sao vàng', Icon: Star },
-  C: { bg: 'bg-emerald-100', color: 'text-emerald-600', voiceName: 'Trái tim xanh', Icon: Heart },
+const OPTION_SHAPES: Record<AnswerKey, { bg: string; color: string; Icon: typeof Circle }> = {
+  A: { bg: 'bg-sky-100', color: 'text-sky-600', Icon: Circle },
+  B: { bg: 'bg-amber-100', color: 'text-amber-600', Icon: Star },
+  C: { bg: 'bg-emerald-100', color: 'text-emerald-600', Icon: Heart },
 };
 
 export function QuizModal({
@@ -38,48 +39,78 @@ export function QuizModal({
   onSolvedContinue,
   onClose,
 }: QuizModalProps) {
+  const { settings } = useChildSettings();
+
   const [submitting, setSubmitting] = useState(false);
   const [selectedKey, setSelectedKey] = useState<AnswerKey | null>(null);
   const [status, setStatus] = useState<'idle' | 'wrong' | 'correct'>('idle');
   const [feedback, setFeedback] = useState<string>('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [speakingTarget, setSpeakingTarget] = useState<'prompt' | AnswerKey | null>(null);
+
   const openedAtRef = useRef<number>(performance.now());
+  // Chống việc con trỏ chuột vô tình nằm sẵn trên thẻ đáp án lúc modal vừa bật làm ngắt câu hỏi đang đọc
+  const pointerArmedRef = useRef<boolean>(false);
 
-  // Tự động đọc trọn vẹn: Câu hỏi -> Đáp án 1 -> Đáp án 2 -> Đáp án 3 kèm sáng viền từng thẻ cho trẻ chưa biết đọc
-  const playFullQuestionAndOptions = useCallback(() => {
-    const steps = [
-      {
-        text: question.promptText,
-        audioUrl: question.audioUrl,
-        onStart: () => setSpeakingTarget('prompt'),
-        onEnd: () => setSpeakingTarget((cur) => (cur === 'prompt' ? null : cur)),
+  const speakPromptOnly = useCallback(() => {
+    setSpeakingTarget('prompt');
+    audioManager.speakSequence(
+      [
+        {
+          text: question.promptText,
+          audioUrl: question.audioUrl,
+          onStart: () => setSpeakingTarget('prompt'),
+          onEnd: () => setSpeakingTarget((cur) => (cur === 'prompt' ? null : cur)),
+        },
+      ],
+      () => {
+        setSpeakingTarget((cur) => (cur === 'prompt' ? null : cur));
+        pointerArmedRef.current = true;
       },
-      ...question.options.map((opt) => ({
-        text: `${OPTION_SHAPES[opt.key].voiceName}: ${opt.text}`,
-        onStart: () => setSpeakingTarget(opt.key),
-        onEnd: () => setSpeakingTarget((cur) => (cur === opt.key ? null : cur)),
-      })),
-    ];
+    );
+  }, [question.audioUrl, question.promptText]);
 
-    audioManager.speakSequence(steps, () => setSpeakingTarget(null));
-  }, [question.audioUrl, question.options, question.promptText]);
+  const speakSingleOption = useCallback((optKey: AnswerKey, optText: string) => {
+    setSpeakingTarget(optKey);
+    audioManager.speakSequence(
+      [
+        {
+          text: optText,
+          onStart: () => setSpeakingTarget(optKey),
+          onEnd: () => setSpeakingTarget((cur) => (cur === optKey ? null : cur)),
+        },
+      ],
+      () => setSpeakingTarget((cur) => (cur === optKey ? null : cur)),
+    );
+  }, []);
 
   useEffect(() => {
     openedAtRef.current = performance.now();
+    pointerArmedRef.current = false;
     setSelectedKey(null);
     setStatus('idle');
     setFeedback('');
     setErrorMsg(null);
     setSpeakingTarget(null);
-    playFullQuestionAndOptions();
+
+    if (settings.autoReadPrompt) {
+      speakPromptOnly();
+    } else {
+      pointerArmedRef.current = true;
+    }
+
     return () => {
       audioManager.stopSpeech();
     };
-  }, [question.id, playFullQuestionAndOptions]);
+  }, [question.id, settings.autoReadPrompt, speakPromptOnly]);
+
+  const handleOptionHover = (optKey: AnswerKey, optText: string) => {
+    if (!settings.hoverReadOptions || submitting || status === 'correct') return;
+    if (!pointerArmedRef.current) return;
+    speakSingleOption(optKey, optText);
+  };
 
   const handleChoose = async (key: AnswerKey) => {
-    // Khóa bấm đúp trong lúc đang gửi đáp án hoặc khi câu đã trả lời đúng
     if (submitting || status === 'correct') return;
 
     audioManager.stopSpeech();
@@ -109,6 +140,8 @@ export function QuizModal({
   };
 
   const pct = Math.min(100, Math.round((solvedCount / Math.max(1, totalQuestions)) * 100));
+  const promptSizeClass = getPromptTextSizeClass(settings.fontSizeScale);
+  const optionSizeClass = getOptionTextSizeClass(settings.fontSizeScale);
 
   return (
     <div
@@ -116,9 +149,14 @@ export function QuizModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="quiz-question-title"
+      onMouseMove={() => {
+        // Mở khóa rê chuột đọc đáp án ngay khi người dùng thực sự di chuyển chuột
+        if (performance.now() - openedAtRef.current > 120) {
+          pointerArmedRef.current = true;
+        }
+      }}
     >
       <div className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[var(--surface-card)] border-2 border-[var(--border-subtle)] p-4 sm:p-6 shadow-2xl">
-        {/* Thanh đầu tối giản: tên vườn + thanh tiến độ trực quan + nút đóng >= 48px */}
         <div className="flex items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--surface-subtle)] px-3.5 py-1 text-sm font-bold text-[var(--primary)]">
@@ -141,7 +179,7 @@ export function QuizModal({
           </button>
         </div>
 
-        {/* Hộp câu hỏi đặt ảnh minh họa nằm ngang bên phải để toàn bộ modal vừa gọn màn hình 1440x900 không cần cuộn */}
+        {/* Hộp câu hỏi: khi mở chỉ tự động đọc câu hỏi; bấm loa để nghe lại câu hỏi */}
         <div
           className={`mb-3.5 rounded-2xl p-3.5 sm:p-4 border-2 transition-all flex flex-col sm:flex-row items-start sm:items-center gap-3.5 ${
             speakingTarget === 'prompt'
@@ -151,17 +189,17 @@ export function QuizModal({
         >
           <button
             type="button"
-            onClick={playFullQuestionAndOptions}
-            aria-label="Nghe lại câu hỏi và cả 3 đáp án"
+            onClick={speakPromptOnly}
+            aria-label="Nghe lại câu hỏi"
             className="btn-tactile inline-flex h-14 px-4 sm:w-14 sm:px-0 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--primary)] text-white"
           >
             <Volume2 className="h-7 w-7 shrink-0" />
-            <span className="sm:hidden text-sm font-extrabold">Nghe lại</span>
+            <span className="sm:hidden text-sm font-extrabold">Nghe câu hỏi</span>
           </button>
 
           <h2
             id="quiz-question-title"
-            className="flex-1 min-w-0 text-lg sm:text-xl font-bold leading-snug text-[var(--text-primary)]"
+            className={`flex-1 min-w-0 font-bold leading-snug text-[var(--text-primary)] ${promptSizeClass}`}
           >
             {question.promptText}
           </h2>
@@ -175,7 +213,7 @@ export function QuizModal({
           )}
         </div>
 
-        {/* 3 Thẻ đáp án: TOÀN BỘ THẺ bấm được, gọn vừa khung 900px */}
+        {/* 3 Thẻ đáp án: trỏ chuột vào thẻ nào mới đọc đáp án của thẻ đó */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3.5">
           {question.options.map((opt) => {
             const isPicked = selectedKey === opt.key;
@@ -200,31 +238,24 @@ export function QuizModal({
             }
 
             return (
-              <div key={opt.key} className={`relative rounded-3xl transition-all ${stateClass}`}>
-                {/* Nút loa riêng 48x48px tách biệt với nút chọn đáp án */}
+              <div
+                key={opt.key}
+                onMouseEnter={() => handleOptionHover(opt.key, opt.text)}
+                className={`relative rounded-3xl transition-all ${stateClass}`}
+              >
                 <button
                   type="button"
                   aria-label={`Nghe đáp án ${opt.key}`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setSpeakingTarget(opt.key);
-                    audioManager.speakSequence(
-                      [
-                        {
-                          text: opt.text,
-                          onStart: () => setSpeakingTarget(opt.key),
-                          onEnd: () => setSpeakingTarget(null),
-                        },
-                      ],
-                      () => setSpeakingTarget(null),
-                    );
+                    pointerArmedRef.current = true;
+                    speakSingleOption(opt.key, opt.text);
                   }}
                   className="absolute right-3 top-3 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-amber)] text-white shadow-md hover:opacity-95 active:scale-95"
                 >
                   <Volume2 className="h-5 w-5" />
                 </button>
 
-                {/* Toàn bộ thẻ là 1 nút chọn đáp án rộng rãi giúp trẻ 3–6 tuổi chạm đâu cũng ăn */}
                 <button
                   type="button"
                   disabled={submitting || status === 'correct'}
@@ -256,7 +287,9 @@ export function QuizModal({
                     )}
                   </div>
 
-                  <span className="text-base sm:text-lg font-bold leading-snug text-[var(--text-primary)]">
+                  <span
+                    className={`font-bold leading-snug text-[var(--text-primary)] ${optionSizeClass}`}
+                  >
                     {opt.text}
                   </span>
                 </button>
@@ -265,14 +298,12 @@ export function QuizModal({
           })}
         </div>
 
-        {/* Trạng thái lỗi mạng thân thiện */}
         {errorMsg && (
           <div className="mb-4 rounded-2xl bg-[var(--status-danger-soft)] px-4 py-3 text-sm font-bold text-[var(--status-danger)]">
             {errorMsg}
           </div>
         )}
 
-        {/* Thanh phản hồi ngắn gọn, ấm áp */}
         {status === 'wrong' && (
           <div className="flex items-center justify-center gap-2.5 rounded-2xl bg-[var(--accent-amber-soft)] border-2 border-[var(--accent-amber)] px-4 py-3.5 text-[var(--text-primary)] font-extrabold text-base sm:text-lg">
             <RotateCcw className="h-6 w-6 text-[var(--accent-amber)] shrink-0" />

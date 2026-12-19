@@ -1,6 +1,6 @@
 // Các kiểu dữ liệu và luật tiến trình dùng chung giữa Frontend và Backend
 
-export const USER_ROLES = ['ADMIN', 'TEACHER', 'PARENT', 'CHILD'] as const;
+export const USER_ROLES = ['ADMIN', 'TEACHER', 'CHILD'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 export const CHILD_PIN_TYPES = ['NONE', 'PIN_4', 'ICON_SEQ'] as const;

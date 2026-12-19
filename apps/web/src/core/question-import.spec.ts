@@ -48,4 +48,15 @@ describe('Question Bulk Import Parser (CSV / JSON)', () => {
     expect(invalid.items).toHaveLength(0);
     expect(invalid.errors[0]).toContain('không hợp lệ');
   });
+
+  it('hỗ trợ CSV phân cách bằng dấu chấm phẩy (;) và tiêu đề tiếng Việt xuất từ Excel', () => {
+    const viCsv = [
+      'STT;Nội dung câu hỏi;Phương án A;Phương án B;Phương án C;Đáp án đúng',
+      '1;Khi gặp người lạ cho kẹo bé làm gì?;Nhận ngay;Từ chối lễ phép và báo người lớn;Đi theo họ;Đáp án B',
+    ].join('\n');
+    const parsed = parseCsvQuestions(viCsv);
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.items).toHaveLength(1);
+    expect(parsed.items[0].correctKey).toBe('B');
+  });
 });

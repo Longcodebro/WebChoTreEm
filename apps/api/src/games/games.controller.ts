@@ -12,7 +12,7 @@ import {
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AssignmentStatus, UserRole } from '@prisma/client';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
-import { AllowChildMode, Roles } from '../common/decorators/roles.decorator';
+import { Roles } from '../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { AuthUser } from '../common/types/auth-user.type';
@@ -33,7 +33,6 @@ export class GamesController {
   constructor(private readonly gamesService: GamesService) {}
 
   @Get()
-  @AllowChildMode()
   listGames() {
     return this.gamesService.listGames();
   }
@@ -100,8 +99,13 @@ export class GamesController {
     return this.gamesService.deleteAssignment(user, id);
   }
 
+  @Delete(':id')
+  @Roles(UserRole.ADMIN)
+  deleteGameTemplate(@Param('id') id: string) {
+    return this.gamesService.deleteGameTemplate(id);
+  }
+
   @Get('my-play-hub')
-  @AllowChildMode()
   @Roles(UserRole.CHILD)
   getMyPlayHub(@CurrentUser() user: AuthUser) {
     return this.gamesService.getMyPlayHub(user);

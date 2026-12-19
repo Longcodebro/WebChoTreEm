@@ -1,10 +1,19 @@
 /**
- * Bộ quản lý âm thanh hỗn hợp ưu tiên trẻ 3–6 tuổi chưa biết đọc (ADR-004 & ADR-012):
- * - Phát hiệu ứng SFX 0ms delay bằng Web Audio API.
- * - Đọc câu hỏi/đáp án: ưu tiên audioUrl (MinIO/R2) -> fallback Web Speech API (vi-VN) có lắng nghe voiceschanged.
- * - Hỗ trợ speakSequence để tự động đọc tuần tự Câu hỏi -> Đáp án 1 -> Đáp án 2 -> Đáp án 3 kèm highlight từng thẻ.
- * - Audio Guard: luôn tăng sequenceId và dừng tiếng cũ ngay lập tức để chống chồng tiếng.
+ * Bộ quản lý âm thanh hỗn hợp ưu tiên trẻ mầm non & tiểu học:
+ * - Phát hiệu ứng SFX 0ms delay bằng Web Audio API (có thể bật/tắt riêng qua sfxEnabled).
+ * - Đọc câu hỏi/đáp án: ưu tiên audioUrl (MinIO/R2) -> fallback Web Speech API (vi-VN) có chọn giọng Nữ/Nam, tốc độ đọc và âm lượng.
+ * - Audio Guard: luôn tăng sequenceToken và dừng tiếng cũ ngay lập tức để chống chồng tiếng khi rê chuột nhanh.
  */
+export type VoiceGender = 'female' | 'male';
+export type SpeechRatePreset = 'slow' | 'normal' | 'fast';
+
+export interface AudioPreferences {
+  voiceGender: VoiceGender;
+  speechRate: SpeechRatePreset;
+  voiceVolume: number;
+  sfxEnabled: boolean;
+}
+
 export interface SpeechSequenceStep {
   text: string;
   audioUrl?: string | null;
@@ -12,37 +21,59 @@ export interface SpeechSequenceStep {
   onEnd?: () => void;
 }
 
+const RATE_MAP: Record<SpeechRatePreset, number> = {
+  slow: 0.78,
+  normal: 0.94,
+  fast: 1.12,
+};
+
 class AudioManager {
   private ctx: AudioContext | null = null;
   private activeAudioEl: HTMLAudioElement | null = null;
   private muted = false;
-  private cachedViVoice: SpeechSynthesisVoice | null = null;
+  private viVoices: SpeechSynthesisVoice[] = [];
   private sequenceToken = 0;
   private pendingTimer: number | null = null;
+  private prefs: AudioPreferences = {
+    voiceGender: 'female',
+    speechRate: 'normal',
+    voiceVolume: 1,
+    sfxEnabled: true,
+  };
 
   constructor() {
     this.initVoiceCache();
   }
 
+  private refreshVoices(): void {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      const voices = window.speechSynthesis.getVoices?.() ?? [];
+      this.viVoices = voices.filter((v) => v.lang.toLowerCase().startsWith('vi'));
+    } catch {
+      this.viVoices = [];
+    }
+  }
+
   private initVoiceCache(): void {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const resolveViVoice = () => {
-      try {
-        const voices = window.speechSynthesis.getVoices?.() ?? [];
-        const viVoice =
-          voices.find((v) => v.lang.toLowerCase() === 'vi-vn') ??
-          voices.find((v) => v.lang.toLowerCase().startsWith('vi')) ??
-          null;
-        if (viVoice) {
-          this.cachedViVoice = viVoice;
-        }
-      } catch {
-        // Bỏ qua an toàn trên môi trường mock/trình duyệt không có getVoices
-      }
-    };
+    this.refreshVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', () => this.refreshVoices());
+  }
 
-    resolveViVoice();
-    window.speechSynthesis.addEventListener?.('voiceschanged', resolveViVoice);
+  configure(next: Partial<AudioPreferences>): void {
+    this.prefs = {
+      ...this.prefs,
+      ...next,
+      voiceVolume:
+        next.voiceVolume !== undefined
+          ? Math.min(1, Math.max(0, next.voiceVolume))
+          : this.prefs.voiceVolume,
+    };
+  }
+
+  getPreferences(): AudioPreferences {
+    return { ...this.prefs };
   }
 
   isMuted(): boolean {
@@ -88,7 +119,7 @@ class AudioManager {
   }
 
   private playTone(freq: number, durationSec: number, type: OscillatorType = 'sine', delay = 0) {
-    if (this.muted) return;
+    if (this.muted || !this.prefs.sfxEnabled) return;
     const ctx = this.getContext();
     if (!ctx) return;
 
@@ -131,16 +162,13 @@ class AudioManager {
   }
 
   speak(text: string, audioUrl?: string | null): void {
-    if (this.muted) return;
+    if (this.muted || this.prefs.voiceVolume <= 0) return;
     this.stopSpeech();
     this.playSingleItem(text, audioUrl);
   }
 
-  /**
-   * Đọc tuần tự nhiều đoạn (vd: Câu hỏi -> 3 đáp án) để trẻ 3–6 tuổi không biết đọc nghe trọn vẹn mà không cần tự bấm từng nút.
-   */
   speakSequence(steps: SpeechSequenceStep[], onComplete?: () => void): void {
-    if (this.muted || steps.length === 0) {
+    if (this.muted || this.prefs.voiceVolume <= 0 || steps.length === 0) {
       onComplete?.();
       return;
     }
@@ -180,6 +208,8 @@ class AudioManager {
   private playSingleItem(text: string, audioUrl?: string | null, onDone?: () => void): void {
     if (audioUrl && typeof Audio !== 'undefined') {
       const audio = new Audio(audioUrl);
+      audio.volume = this.prefs.voiceVolume;
+      audio.playbackRate = RATE_MAP[this.prefs.speechRate] / 0.94;
       this.activeAudioEl = audio;
       audio.onended = () => {
         if (this.activeAudioEl === audio) {
@@ -205,6 +235,45 @@ class AudioManager {
     this.speakWithTts(text, onDone);
   }
 
+  /**
+   * Chọn voice tiếng Việt khớp giới tính Nữ/Nam:
+   * Loại bỏ chuỗi "vietnam"/"vietnamese" trước khi dò từ khóa "nam" để không nhận nhầm tên quốc gia thành giọng Nam.
+   */
+  private resolveVoiceAndPitch(): { voice: SpeechSynthesisVoice | null; pitch: number } {
+    this.refreshVoices();
+    const list = this.viVoices;
+    if (list.length === 0) {
+      return {
+        voice: null,
+        pitch: this.prefs.voiceGender === 'male' ? 0.8 : 1.14,
+      };
+    }
+
+    const cleanName = (v: SpeechSynthesisVoice) =>
+      v.name.toLowerCase().replace(/viet\s*nam|vietnamese/g, ' ');
+
+    const femaleMatch = list.find((v) =>
+      /hoai\s*my|linh|female|woman|nữ|\bnu\b/.test(cleanName(v)),
+    );
+    const maleMatch = list.find((v) =>
+      /nam\s*minh|\bminh\b|\bnam\b|\ban\b|\bmale\b|\bman\b/.test(cleanName(v)),
+    );
+
+    if (this.prefs.voiceGender === 'male') {
+      if (maleMatch) {
+        return { voice: maleMatch, pitch: 0.94 };
+      }
+      // Thiết bị chỉ có 1 voice tiếng Việt chung -> hạ pitch trầm tự nhiên cho giọng Nam
+      return { voice: list[0], pitch: 0.78 };
+    }
+
+    if (femaleMatch) {
+      return { voice: femaleMatch, pitch: 1.1 };
+    }
+    const nonMale = list.find((v) => v !== maleMatch) ?? list[0];
+    return { voice: nonMale, pitch: 1.16 };
+  }
+
   private speakWithTts(text: string, onDone?: () => void): void {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       onDone?.();
@@ -212,19 +281,13 @@ class AudioManager {
     }
     try {
       const utterance = new SpeechSynthesisUtterance(text);
+      const { voice, pitch } = this.resolveVoiceAndPitch();
       utterance.lang = 'vi-VN';
-      utterance.rate = 0.9;
-      utterance.pitch = 1.06;
-
-      if (!this.cachedViVoice) {
-        const voices = window.speechSynthesis.getVoices?.() ?? [];
-        this.cachedViVoice =
-          voices.find((v) => v.lang.toLowerCase() === 'vi-vn') ??
-          voices.find((v) => v.lang.toLowerCase().startsWith('vi')) ??
-          null;
-      }
-      if (this.cachedViVoice) {
-        utterance.voice = this.cachedViVoice;
+      utterance.rate = RATE_MAP[this.prefs.speechRate];
+      utterance.pitch = pitch;
+      utterance.volume = this.prefs.voiceVolume;
+      if (voice) {
+        utterance.voice = voice;
       }
 
       if (onDone) {

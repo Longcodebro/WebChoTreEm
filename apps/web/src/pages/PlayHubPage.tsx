@@ -4,11 +4,10 @@ import {
   ChevronRight,
   Clock,
   Heart,
-  KeyRound,
   Lock,
-  LogOut,
   Play,
   RefreshCw,
+  Settings,
   Shield,
   Sparkles,
   Star,
@@ -16,12 +15,12 @@ import {
   Volume2,
   Wind,
 } from 'lucide-react';
-import { FormEvent, useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiRequest } from '../core/api';
 import { audioManager } from '../core/audio-manager';
-import { useAuth } from '../core/auth-context';
 import { resolveChildAvatar } from '../core/child-avatars';
+import { getCardTitleSizeClass, useChildSettings } from '../core/child-settings-context';
 
 interface PlayHubGarden {
   gameId: string;
@@ -65,16 +64,12 @@ const CHILD_GAMES_PER_PAGE = 6;
 
 export function PlayHubPage() {
   const navigate = useNavigate();
-  const { user, exitChildMode, logout } = useAuth();
+  const { settings } = useChildSettings();
 
   const [hub, setHub] = useState<PlayHubResponse | null>(null);
   const [gardenPage, setGardenPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showExitPinModal, setShowExitPinModal] = useState(false);
-  const [showSwitchConfirm, setShowSwitchConfirm] = useState(false);
-  const [exitPin, setExitPin] = useState('');
-  const [exitError, setExitError] = useState<string | null>(null);
 
   const fetchHub = useCallback(async () => {
     setLoading(true);
@@ -93,22 +88,8 @@ export function PlayHubPage() {
     void fetchHub();
   }, [fetchHub]);
 
-  const handleExitChildMode = async (e: FormEvent) => {
-    e.preventDefault();
-    setExitError(null);
-    try {
-      const unlocked = await exitChildMode(exitPin);
-      setShowExitPinModal(false);
-      navigate(unlocked.role === 'ADMIN' ? '/dashboard/admin' : '/dashboard/journey', {
-        replace: true,
-      });
-    } catch (err) {
-      setExitError(err instanceof Error ? err.message : 'Mã PIN chưa đúng.');
-    }
-  };
-
   const activeGardens = (hub?.gardens ?? []).filter((g) => !g.isComingSoon && g.assignmentId);
-  const upcomingGardens = (hub?.gardens ?? []).filter((g) => g.isComingSoon || !g.assignmentId);
+  const upcomingGardens = (hub?.gardens ?? []).filter((g) => g.isComingSoon);
   const childAvatar = resolveChildAvatar(hub?.child.avatarKey);
   const ChildAvatarIcon = childAvatar.Icon;
 
@@ -141,29 +122,26 @@ export function PlayHubPage() {
               </span>
             )}
 
-            {user?.isChildModeLocked ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setExitPin('');
-                  setExitError(null);
-                  setShowExitPinModal(true);
-                }}
-                className="inline-flex min-h-12 items-center gap-1.5 rounded-full border-2 border-[var(--accent-amber)] bg-white px-4 py-1.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
-              >
-                <BookOpen className="h-4 w-4 text-[var(--accent-amber)]" />
-                Nhật Ký
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowSwitchConfirm(true)}
-                className="inline-flex min-h-12 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-4 py-1.5 text-xs sm:text-sm font-bold text-[var(--text-secondary)] hover:border-[var(--primary)]"
-              >
-                <LogOut className="h-4 w-4" />
-                Đổi bé
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => navigate('/play/journey')}
+              className="inline-flex min-h-12 items-center gap-1.5 sm:gap-2 rounded-full border-2 border-[var(--accent-amber)] bg-white px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-extrabold text-[var(--text-primary)] hover:bg-[var(--accent-amber-soft)]/40"
+            >
+              <BookOpen className="h-4 w-4 text-[var(--accent-amber)] shrink-0" />
+              <span className="sm:hidden">Nhật kí</span>
+              <span className="hidden sm:inline">Nhật kí hành trình</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/play/settings')}
+              aria-label="Cài đặt tài khoản"
+              title="Cài đặt cỡ chữ, giọng đọc & hồ sơ"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-extrabold text-[var(--text-primary)] hover:border-[var(--primary)]"
+            >
+              <Settings className="h-4 w-4 text-[var(--primary)] shrink-0" />
+              <span className="hidden sm:inline">Cài đặt</span>
+            </button>
           </div>
         </div>
       </header>
@@ -252,9 +230,16 @@ export function PlayHubPage() {
                             ? 'bg-amber-100'
                             : 'bg-emerald-100';
 
+                      const isCompletedAll =
+                        garden.totalQuestions > 0 && garden.answeredCount >= garden.totalQuestions;
+
                       const openGarden = () => {
                         audioManager.playPop();
-                        navigate(`/play/game/${garden.assignmentId}`);
+                        navigate(
+                          isCompletedAll
+                            ? `/play/game/${garden.assignmentId}?restart=1`
+                            : `/play/game/${garden.assignmentId}`,
+                        );
                       };
 
                       return (
@@ -302,7 +287,7 @@ export function PlayHubPage() {
                             <div className="p-5 pb-3">
                               <h3
                                 title={garden.name}
-                                className="text-xl font-extrabold text-[var(--text-primary)] mb-3 text-center line-clamp-2 min-h-[3.5rem] break-words leading-snug"
+                                className={`${getCardTitleSizeClass(settings.fontSizeScale)} font-extrabold text-[var(--text-primary)] mb-3 text-center line-clamp-2 min-h-[3.5rem] break-words leading-snug`}
                               >
                                 {garden.name}
                               </h3>
@@ -429,92 +414,6 @@ export function PlayHubPage() {
           )}
         </section>
       </main>
-
-      {/* Hộp xác nhận Đổi bé giúp trẻ 3–6 tuổi không bấm nhầm thoát khỏi màn chơi */}
-      {showSwitchConfirm && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-sm rounded-3xl bg-white border-2 border-[var(--border-subtle)] p-6 shadow-xl space-y-4 text-center">
-            <h3 className="text-lg font-extrabold text-[var(--text-primary)]">
-              Đổi sang bạn nhỏ khác?
-            </h3>
-            <p className="text-sm text-[var(--text-secondary)]">
-              Tiến độ của {hub?.child.displayName ?? 'bé'} đã được lưu tự động.
-            </p>
-            <div className="flex gap-2.5">
-              <button
-                type="button"
-                onClick={() => setShowSwitchConfirm(false)}
-                className="flex-1 min-h-12 rounded-full border-2 border-[var(--border-subtle)] font-bold text-[var(--text-primary)]"
-              >
-                Ở lại chơi
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  setShowSwitchConfirm(false);
-                  await logout();
-                  navigate('/play/join', { replace: true });
-                }}
-                className="btn-tactile flex-1 min-h-12 rounded-full bg-[var(--primary)] font-extrabold text-white"
-              >
-                Đổi bé
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Modal nhập PIN người lớn để thoát Góc của bé (KHÔNG gợi ý mã PIN trên giao diện của trẻ) */}
-      {showExitPinModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-sm rounded-3xl bg-white border-2 border-[var(--border-subtle)] p-6 shadow-xl">
-            <h3 className="text-lg font-extrabold text-[var(--text-primary)] mb-1 flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-[var(--primary)]" />
-              Mở Nhật Ký Hành Trình
-            </h3>
-            <p className="text-sm text-[var(--text-secondary)] mb-4">
-              Dành cho Phụ huynh / Giáo viên: nhập mã PIN người lớn để mở lại bảng theo dõi.
-            </p>
-            <form onSubmit={handleExitChildMode} className="space-y-3">
-              <input
-                type="password"
-                inputMode="numeric"
-                required
-                value={exitPin}
-                onChange={(e) => setExitPin(e.target.value)}
-                placeholder="Nhập mã PIN người lớn"
-                className="w-full min-h-12 rounded-2xl border-2 border-[var(--border-subtle)] px-4 text-center text-xl font-bold tracking-widest focus:border-[var(--primary)] focus:outline-none"
-              />
-              {exitError && (
-                <p className="text-sm font-semibold text-[var(--status-danger)]">{exitError}</p>
-              )}
-              <div className="flex gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowExitPinModal(false)}
-                  className="flex-1 min-h-12 rounded-full border-2 border-[var(--border-subtle)] font-bold text-[var(--text-secondary)]"
-                >
-                  Ở lại chơi
-                </button>
-                <button
-                  type="submit"
-                  className="btn-tactile flex-1 min-h-12 rounded-full bg-[var(--primary)] font-extrabold text-white"
-                >
-                  Xác nhận
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

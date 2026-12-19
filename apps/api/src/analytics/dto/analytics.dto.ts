@@ -1,5 +1,6 @@
 import { DeviceType } from '@prisma/client';
 import {
+  IsBoolean,
   IsEnum,
   IsIn,
   IsInt,
@@ -18,6 +19,10 @@ export class StartPlaySessionDto {
   @IsOptional()
   @IsEnum(DeviceType)
   deviceType?: DeviceType;
+
+  @IsOptional()
+  @IsBoolean()
+  forceRestart?: boolean;
 }
 
 export class SubmitAttemptDto {

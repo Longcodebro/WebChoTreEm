@@ -1,21 +1,41 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { audioManager } from './audio-manager';
 
-describe('AudioManager (Hybrid Audio + TTS Fallback Mock)', () => {
+describe('AudioManager (Hybrid Audio + TTS Gender/Rate/Volume Preferences)', () => {
   const cancelSpy = vi.fn();
   const speakSpy = vi.fn();
+  let lastUtterance: {
+    text: string;
+    rate: number;
+    pitch: number;
+    volume: number;
+    voice: { name: string } | null;
+  } | null = null;
 
   beforeEach(() => {
     cancelSpy.mockClear();
     speakSpy.mockClear();
+    lastUtterance = null;
     audioManager.setMuted(false);
+    audioManager.configure({
+      voiceGender: 'female',
+      speechRate: 'normal',
+      voiceVolume: 1,
+      sfxEnabled: true,
+    });
 
     Object.defineProperty(window, 'speechSynthesis', {
       configurable: true,
       value: {
         cancel: cancelSpy,
-        speak: speakSpy,
-        getVoices: () => [{ lang: 'vi-VN', name: 'Vietnamese' }],
+        speak: (u: typeof lastUtterance) => {
+          lastUtterance = u;
+          speakSpy(u);
+        },
+        getVoices: () => [
+          { lang: 'vi-VN', name: 'Microsoft HoaiMy Online (Natural) - Vietnamese (Vietnam)' },
+          { lang: 'vi-VN', name: 'Microsoft NamMinh Online (Natural) - Vietnamese (Vietnam)' },
+        ],
       },
     });
 
@@ -25,7 +45,8 @@ describe('AudioManager (Hybrid Audio + TTS Fallback Mock)', () => {
         lang = '';
         rate = 1;
         pitch = 1;
-        voice: unknown = null;
+        volume = 1;
+        voice: { name: string } | null = null;
         constructor(t: string) {
           this.text = t;
         }
@@ -38,11 +59,29 @@ describe('AudioManager (Hybrid Audio + TTS Fallback Mock)', () => {
     expect(speakSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('không phát âm thanh khi đang bật chế độ tắt tiếng (muted)', () => {
+  it('không phát âm thanh khi đang bật chế độ tắt tiếng (muted) hoặc âm lượng bằng 0', () => {
     audioManager.setMuted(true);
     cancelSpy.mockClear();
     audioManager.speak('Xin chào bé');
     expect(speakSpy).not.toHaveBeenCalled();
+
+    audioManager.setMuted(false);
+    audioManager.configure({ voiceVolume: 0 });
+    audioManager.speak('Xin chào bé');
+    expect(speakSpy).not.toHaveBeenCalled();
+  });
+
+  it('chọn đúng giọng Nữ / Nam tiếng Việt (không nhận nhầm chữ Vietnam thành giọng Nam) và áp dụng tốc độ đọc', () => {
+    audioManager.configure({ voiceGender: 'female', speechRate: 'slow', voiceVolume: 0.85 });
+    audioManager.speak('Câu hỏi của cô giáo');
+    expect(lastUtterance?.voice?.name).toContain('HoaiMy');
+    expect(lastUtterance?.rate).toBe(0.78);
+    expect(lastUtterance?.volume).toBe(0.85);
+
+    audioManager.configure({ voiceGender: 'male', speechRate: 'fast' });
+    audioManager.speak('Câu hỏi của thầy giáo');
+    expect(lastUtterance?.voice?.name).toContain('NamMinh');
+    expect(lastUtterance?.rate).toBe(1.12);
   });
 
   it('hỗ trợ speakSequence đọc tuần tự từng bước và dừng ngay khi gọi stopSpeech', () => {

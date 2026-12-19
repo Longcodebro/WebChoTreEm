@@ -11,11 +11,9 @@ import {
   RefreshCw,
   Search,
   Shield,
-  Sparkles,
   Star,
   Trophy,
   Wind,
-  X,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -100,7 +98,7 @@ const STATUS_TAG_LABEL: Record<'ACTIVE' | 'HIDDEN' | 'ARCHIVED', string> = {
 export function JourneyLogPage() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { user, enterChildMode } = useAuth();
+  const { user } = useAuth();
 
   const isTeacher = user?.role === 'TEACHER';
   const rawTab = searchParams.get('tab');
@@ -125,10 +123,6 @@ export function JourneyLogPage() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  // Modal Bật Góc của bé (chỉ dành cho Phụ huynh ở nhà)
-  const [showChildModeModal, setShowChildModeModal] = useState(false);
-  const [enteringChildId, setEnteringChildId] = useState<string | null>(null);
 
   const loadJourney = useCallback(async () => {
     setLoading(true);
@@ -172,20 +166,6 @@ export function JourneyLogPage() {
       setError(err instanceof Error ? err.message : 'Không thể xuất file CSV.');
     } finally {
       setExporting(false);
-    }
-  };
-
-  const handleStartChildMode = async (childId: string) => {
-    setEnteringChildId(childId);
-    setError(null);
-    try {
-      await enterChildMode(childId);
-      setShowChildModeModal(false);
-      navigate('/play', { replace: true });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không bật được Góc của bé.');
-    } finally {
-      setEnteringChildId(null);
     }
   };
 
@@ -268,14 +248,6 @@ export function JourneyLogPage() {
         },
       ];
 
-  const handleOpenChildMode = () => {
-    if ((report?.children.length ?? 0) > 0) {
-      setShowChildModeModal(true);
-    } else {
-      navigate('/play/join');
-    }
-  };
-
   const renderRewardBadge = (row: LeaderboardRow) => {
     if (row.totalScore <= 0) {
       return (
@@ -317,19 +289,7 @@ export function JourneyLogPage() {
   };
 
   return (
-    <AdultSidebarLayout
-      portalLabel={isTeacher ? 'Góc Giáo Viên' : 'Góc Phụ Huynh'}
-      navItems={navItems}
-      primaryAction={
-        isTeacher
-          ? undefined
-          : {
-              label: 'Bật Góc của bé',
-              Icon: Sparkles,
-              onClick: handleOpenChildMode,
-            }
-      }
-    >
+    <AdultSidebarLayout portalLabel="Góc Giáo Viên" navItems={navItems}>
       {/* Tiêu đề + Bộ lọc gọn theo ngữ cảnh */}
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div>
@@ -895,52 +855,6 @@ export function JourneyLogPage() {
             </div>
           )}
         </section>
-      )}
-
-      {/* Modal chọn bé để Bật Góc của bé (chỉ dành cho Phụ huynh) */}
-      {!isTeacher && showChildModeModal && report && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-md rounded-3xl bg-white border-2 border-[var(--border-subtle)] p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                Chọn bé để bật Góc của bé
-              </h2>
-              <button type="button" onClick={() => setShowChildModeModal(false)} aria-label="Đóng">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-              Thiết bị sẽ khóa an toàn trong màn hình chơi của bé. Phụ huynh cần nhập mã PIN để quay
-              lại bảng theo dõi.
-            </p>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {report.children.map((c) => (
-                <button
-                  key={c.childId}
-                  type="button"
-                  disabled={enteringChildId !== null}
-                  onClick={() => void handleStartChildMode(c.childId)}
-                  className="w-full flex items-center justify-between rounded-2xl border-2 border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 text-left hover:border-[var(--primary)]"
-                >
-                  <div>
-                    <p className="font-extrabold text-[var(--text-primary)]">{c.displayName}</p>
-                    <p className="text-xs text-[var(--text-secondary)]">
-                      {c.fullName} · {c.studentCode}
-                      {c.className ? ` · ${c.className}` : ''}
-                    </p>
-                  </div>
-                  <span className="rounded-full bg-[var(--primary)] px-3 py-1 text-xs font-extrabold text-white">
-                    {enteringChildId === c.childId ? 'Đang mở...' : 'Bật ngay'}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
       )}
     </AdultSidebarLayout>
   );

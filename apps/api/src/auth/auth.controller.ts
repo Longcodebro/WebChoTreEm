@@ -1,20 +1,27 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { UserRole } from '@prisma/client';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
-import { AllowChildMode, Roles } from '../common/decorators/roles.decorator';
+import { Roles } from '../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { AuthUser } from '../common/types/auth-user.type';
 import { AuthService } from './auth.service';
 import {
   AdultLoginDto,
-  ChildLoginDto,
-  EnterChildModeDto,
-  ExitChildModeDto,
-  LookupClassDto,
+  ChangePasswordDto,
   RefreshTokenDto,
+  UpdateChildSettingsDto,
 } from './dto/auth.dto';
 
 @ApiTags('Auth')
@@ -25,22 +32,8 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: 15, ttl: 60_000 } })
-  loginAdult(@Body() dto: AdultLoginDto) {
-    return this.authService.loginAdult(dto);
-  }
-
-  @Post('child/lookup-class')
-  @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  lookupClass(@Body() dto: LookupClassDto) {
-    return this.authService.lookupClassForChild(dto);
-  }
-
-  @Post('child/login')
-  @HttpCode(HttpStatus.OK)
-  @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  loginChild(@Body() dto: ChildLoginDto) {
-    return this.authService.loginChild(dto);
+  login(@Body() dto: AdultLoginDto) {
+    return this.authService.login(dto);
   }
 
   @Post('refresh')
@@ -58,27 +51,23 @@ export class AuthController {
   @Get('me')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @AllowChildMode()
   me(@CurrentUser() user: AuthUser) {
     return this.authService.getMe(user);
   }
 
-  @Post('child-mode/enter')
-  @HttpCode(HttpStatus.OK)
+  @Patch('child-settings')
   @ApiBearerAuth()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(UserRole.PARENT)
-  enterChildMode(@CurrentUser() user: AuthUser, @Body() dto: EnterChildModeDto) {
-    return this.authService.enterChildMode(user, dto);
+  @Roles(UserRole.CHILD)
+  updateChildSettings(@CurrentUser() user: AuthUser, @Body() dto: UpdateChildSettingsDto) {
+    return this.authService.updateChildSettings(user, dto);
   }
 
-  @Post('child-mode/exit')
-  @HttpCode(HttpStatus.OK)
+  @Patch('change-password')
   @ApiBearerAuth()
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @AllowChildMode()
-  exitChildMode(@CurrentUser() user: AuthUser, @Body() dto: ExitChildModeDto) {
-    return this.authService.exitChildMode(user, dto);
+  changePassword(@CurrentUser() user: AuthUser, @Body() dto: ChangePasswordDto) {
+    return this.authService.changePassword(user, dto);
   }
 }

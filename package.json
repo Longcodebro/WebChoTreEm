@@ -21,6 +21,7 @@
     "test:e2e": "npm --workspace @webchotreem/api run test:e2e",
     "verify": "npm run lint && npm run format:check && npm run typecheck && npm run test",
     "bootstrap:admin": "npm --workspace @webchotreem/api run bootstrap:admin",
+    "reset:clean": "npm --workspace @webchotreem/api run reset:clean",
     "seed:questions": "npm --workspace @webchotreem/api run seed:questions",
     "seed:dev": "npm --workspace @webchotreem/api run seed:dev"
   },

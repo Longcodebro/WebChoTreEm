@@ -5,9 +5,6 @@ interface AuthContextValue {
   user: AuthSessionUser | null;
   isAuthenticated: boolean;
   loginAdult: (email: string, password: string) => Promise<AuthSessionUser>;
-  loginChild: (joinCode: string, childId: string, pin?: string) => Promise<AuthSessionUser>;
-  enterChildMode: (childId: string, setupExitPin?: string) => Promise<AuthSessionUser>;
-  exitChildMode: (exitPin: string) => Promise<AuthSessionUser>;
   logout: () => Promise<void>;
 }
 
@@ -27,43 +24,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         method: 'POST',
         skipAuth: true,
         body: JSON.stringify({ email, password }),
-      });
-      applyAuth(res);
-      return res.user;
-    },
-    [applyAuth],
-  );
-
-  const loginChild = useCallback(
-    async (joinCode: string, childId: string, pin?: string) => {
-      const res = await apiRequest<StoredAuth>('/auth/child/login', {
-        method: 'POST',
-        skipAuth: true,
-        body: JSON.stringify({ joinCode, childId, ...(pin ? { pin } : {}) }),
-      });
-      applyAuth(res);
-      return res.user;
-    },
-    [applyAuth],
-  );
-
-  const enterChildMode = useCallback(
-    async (childId: string, setupExitPin?: string) => {
-      const res = await apiRequest<StoredAuth>('/auth/child-mode/enter', {
-        method: 'POST',
-        body: JSON.stringify({ childId, ...(setupExitPin ? { setupExitPin } : {}) }),
-      });
-      applyAuth(res);
-      return res.user;
-    },
-    [applyAuth],
-  );
-
-  const exitChildMode = useCallback(
-    async (exitPin: string) => {
-      const res = await apiRequest<StoredAuth>('/auth/child-mode/exit', {
-        method: 'POST',
-        body: JSON.stringify({ exitPin }),
       });
       applyAuth(res);
       return res.user;
@@ -92,12 +52,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user: auth?.user ?? null,
       isAuthenticated: Boolean(auth?.accessToken && auth?.user),
       loginAdult,
-      loginChild,
-      enterChildMode,
-      exitChildMode,
       logout,
     }),
-    [auth, loginAdult, loginChild, enterChildMode, exitChildMode, logout],
+    [auth, loginAdult, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

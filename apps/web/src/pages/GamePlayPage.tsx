@@ -1,7 +1,7 @@
 import type { AnswerKey } from '@webchotreem/shared-types';
-import { Award, Clock, RefreshCw, Trophy } from 'lucide-react';
+import { Award, Clock, RefreshCw, RotateCcw, Trophy } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../core/api';
 import { audioManager } from '../core/audio-manager';
 import { telemetryQueue } from '../core/telemetry-queue';
@@ -46,6 +46,7 @@ function detectDeviceType(): 'DESKTOP' | 'TABLET' | 'MOBILE' {
 
 export function GamePlayPage() {
   const { assignmentId } = useParams<{ assignmentId: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const [data, setData] = useState<StartSessionResponse | null>(null);
@@ -58,28 +59,39 @@ export function GamePlayPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadSession = useCallback(async () => {
-    if (!assignmentId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiRequest<StartSessionResponse>('/play/sessions/start', {
-        method: 'POST',
-        body: JSON.stringify({
-          assignmentId,
-          deviceType: detectDeviceType(),
-        }),
-      });
-      setData(res);
-      setSolvedIds(new Set(res.session.answeredQuestionIds));
-      setTimeUp(false);
-      setRemainingSeconds(res.assignment?.timeLimitSeconds ?? null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không tải được màn chơi.');
-    } finally {
-      setLoading(false);
-    }
-  }, [assignmentId]);
+  const shouldRestartOnMount = searchParams.get('restart') === '1';
+
+  const loadSession = useCallback(
+    async (forceRestart = false) => {
+      if (!assignmentId) return;
+      setLoading(true);
+      setError(null);
+      setActiveQuestion(null);
+      try {
+        const res = await apiRequest<StartSessionResponse>('/play/sessions/start', {
+          method: 'POST',
+          body: JSON.stringify({
+            assignmentId,
+            deviceType: detectDeviceType(),
+            ...(forceRestart ? { forceRestart: true } : {}),
+          }),
+        });
+        setData(res);
+        setSolvedIds(new Set(res.session.answeredQuestionIds));
+        setTimeUp(false);
+        setRemainingSeconds(res.assignment?.timeLimitSeconds ?? null);
+        if (forceRestart) {
+          // Xóa ?restart=1 khỏi URL để nếu trẻ tải lại trang giữa chừng thì tiếp tục phiên mới thay vì reset lại
+          navigate(`/play/game/${assignmentId}`, { replace: true });
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Không tải được màn chơi.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [assignmentId, navigate],
+  );
 
   useEffect(() => {
     const syncQueuedAttempts = async () => {
@@ -96,10 +108,10 @@ export function GamePlayPage() {
       });
     };
 
-    void syncQueuedAttempts().then(() => loadSession());
+    void syncQueuedAttempts().then(() => loadSession(shouldRestartOnMount));
     window.addEventListener('online', syncQueuedAttempts);
     return () => window.removeEventListener('online', syncQueuedAttempts);
-  }, [loadSession]);
+  }, [loadSession, shouldRestartOnMount]);
 
   const handleSubmitAnswer = async (
     questionId: string,
@@ -207,6 +219,28 @@ export function GamePlayPage() {
     );
   }
 
+  if (data.questions.length === 0) {
+    return (
+      <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-6">
+        <div className="card-tactile max-w-md w-full rounded-3xl p-8 text-center space-y-4">
+          <p className="text-lg font-extrabold text-[var(--text-primary)]">
+            Cô giáo đang chuẩn bị câu hỏi cho khu vườn này!
+          </p>
+          <p className="text-sm font-semibold text-[var(--text-secondary)]">
+            Bé quay lại chọn khu vườn khác hoặc chờ cô nạp xong bài giảng nhé.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/play')}
+            className="btn-tactile inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--primary)] px-6 font-extrabold text-white"
+          >
+            Về chọn trò chơi
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const SceneComponent = resolveGameScene(data.game.key);
   const childName = data.child?.displayName || 'Bé';
   const formatTime = (sec: number) => {
@@ -243,6 +277,7 @@ export function GamePlayPage() {
           audioManager.setMuted(next);
           setMuted(next);
         }}
+        onRestart={() => void loadSession(true)}
         onBack={() => navigate('/play')}
         onSelectQuestion={(q) => {
           if (!timeUp) setActiveQuestion(q);
@@ -280,20 +315,30 @@ export function GamePlayPage() {
               {childName} đã chinh phục được {solvedIds.size} ngôi sao. Thành tích của bé đã được
               gửi lên bảng khen thưởng của cô giáo!
             </p>
-            <button
-              type="button"
-              onClick={() => navigate('/play')}
-              className="btn-tactile w-full min-h-14 rounded-full bg-[var(--primary)] text-base font-extrabold text-white"
-            >
-              Về chọn trò chơi
-            </button>
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <button
+                type="button"
+                onClick={() => void loadSession(true)}
+                className="inline-flex flex-1 min-h-13 items-center justify-center gap-2 rounded-full border-2 border-[var(--primary)] bg-white text-base font-extrabold text-[var(--primary)] hover:bg-[var(--status-success-soft)]"
+              >
+                <RotateCcw className="h-5 w-5" />
+                Chơi lại
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/play')}
+                className="btn-tactile flex-1 min-h-13 rounded-full bg-[var(--primary)] text-base font-extrabold text-white"
+              >
+                Về chọn trò chơi
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* Bảng chúc mừng khi hoàn thành đủ bộ câu hỏi */}
       {allCompleted && !activeQuestion && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-lg rounded-3xl bg-white border-2 border-[var(--primary)] p-5 shadow-2xl flex items-center justify-between gap-4">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-xl rounded-3xl bg-white border-2 border-[var(--primary)] p-5 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]">
               <Award className="h-7 w-7" />
@@ -307,13 +352,23 @@ export function GamePlayPage() {
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate('/play')}
-            className="btn-tactile shrink-0 min-h-12 rounded-full bg-[var(--primary)] px-5 py-2.5 text-sm font-extrabold text-white"
-          >
-            Chọn trò khác
-          </button>
+          <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
+            <button
+              type="button"
+              onClick={() => void loadSession(true)}
+              className="inline-flex flex-1 sm:flex-none min-h-12 items-center justify-center gap-1.5 rounded-full border-2 border-[var(--primary)] bg-white px-4 py-2.5 text-sm font-extrabold text-[var(--primary)] hover:bg-[var(--status-success-soft)]"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Chơi lại
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/play')}
+              className="btn-tactile flex-1 sm:flex-none min-h-12 rounded-full bg-[var(--primary)] px-5 py-2.5 text-sm font-extrabold text-white"
+            >
+              Chọn trò khác
+            </button>
+          </div>
         </div>
       )}
     </>

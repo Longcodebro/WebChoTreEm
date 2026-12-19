@@ -1,10 +1,10 @@
-import { ChildPinType, PrismaClient, UserRole } from '@prisma/client';
+import { PrismaClient, UserRole } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 /**
- * Nạp dữ liệu mẫu 4 vai trò phục vụ phát triển cục bộ.
+ * Nạp dữ liệu mẫu 3 vai trò (ADMIN, TEACHER, CHILD dùng chung với Phụ huynh) phục vụ phát triển cục bộ.
  * Chặn chạy trên môi trường production để bảo đảm an toàn dữ liệu thật.
  */
 async function main() {
@@ -31,21 +31,8 @@ async function main() {
     create: {
       email: 'giaovien@vuonquyencuabe.vn',
       passwordHash: await hash('Teacher123!'),
-      exitPinHash: await hash('1234'),
       role: UserRole.TEACHER,
       fullName: 'Cô Minh Anh',
-    },
-  });
-
-  const parent = await prisma.user.upsert({
-    where: { email: 'phuhuynh@vuonquyencuabe.vn' },
-    update: {},
-    create: {
-      email: 'phuhuynh@vuonquyencuabe.vn',
-      passwordHash: await hash('Parent123!'),
-      exitPinHash: await hash('1234'),
-      role: UserRole.PARENT,
-      fullName: 'Chị Lan (Phụ huynh Bé Na)',
     },
   });
 
@@ -67,6 +54,8 @@ async function main() {
   if (!childProfile) {
     const childUser = await prisma.user.create({
       data: {
+        email: 'bena@vuonquyencuabe.vn',
+        passwordHash: await hash('Child123!'),
         role: UserRole.CHILD,
         fullName: 'Nguyễn Ngọc Na',
         childProfile: {
@@ -74,8 +63,6 @@ async function main() {
             studentCode: 'HS-001',
             displayName: 'Bé Na',
             avatarKey: 'rabbit',
-            pinType: ChildPinType.PIN_4,
-            pinHash: await hash('1234'),
             ageGroup: '4-8',
             classId: classroom.id,
           },
@@ -88,32 +75,13 @@ async function main() {
       include: { user: true },
     });
   } else {
-    // Đảm bảo hồ sơ mẫu HS-001 luôn thuộc Lớp Lá 1 (LA8K2M) với PIN 1234 ở môi trường dev
     childProfile = await prisma.childProfile.update({
       where: { userId: childProfile.userId },
       data: {
         displayName: 'Bé Na',
-        pinType: ChildPinType.PIN_4,
-        pinHash: await hash('1234'),
         classId: classroom.id,
       },
       include: { user: true },
-    });
-  }
-
-  if (childProfile) {
-    await prisma.parentChildLink.upsert({
-      where: {
-        parentId_childId: {
-          parentId: parent.id,
-          childId: childProfile.userId,
-        },
-      },
-      update: {},
-      create: {
-        parentId: parent.id,
-        childId: childProfile.userId,
-      },
     });
   }
 
@@ -148,9 +116,8 @@ async function main() {
   console.log('Seed dev hoàn tất:', {
     admin: admin.email,
     teacher: teacher.email,
-    parent: parent.email,
-    classJoinCode: classroom.joinCode,
-    child: childProfile?.displayName,
+    child: childProfile?.user.email,
+    className: classroom.name,
   });
 }
 

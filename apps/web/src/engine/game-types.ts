@@ -29,6 +29,7 @@ export interface GameSceneProps {
   lastCelebrationTick: number;
   muted: boolean;
   onToggleMute: () => void;
+  onRestart?: () => void;
   onBack: () => void;
   onSelectQuestion: (question: PlayQuestion) => void;
 }

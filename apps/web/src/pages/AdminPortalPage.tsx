@@ -3,13 +3,13 @@ import {
   Copy,
   Gamepad2,
   GraduationCap,
-  Link2,
   Lock,
   Pencil,
   Plus,
   RefreshCw,
   Search,
   ShieldCheck,
+  Trash2,
   Unlock,
   Users,
   X,
@@ -18,7 +18,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { AdultSidebarLayout } from '../components/AdultSidebarLayout';
 import { PaginationBar } from '../components/PaginationBar';
 import { apiRequest, UserRole } from '../core/api';
-import { CHILD_AVATARS, PIN_PICTURE_OPTIONS } from '../core/child-avatars';
+import { CHILD_AVATARS } from '../core/child-avatars';
 
 interface AdminUserRow {
   id: string;
@@ -57,7 +57,6 @@ interface AdminGameTemplate {
 const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: 'Admin',
   TEACHER: 'Giáo viên',
-  PARENT: 'Phụ huynh',
   CHILD: 'Trẻ em',
 };
 
@@ -98,19 +97,14 @@ export function AdminPortalPage() {
 
   // Modal tạo tài khoản (tách riêng khỏi bảng để bảng luôn thoáng 100% — chống bóp 3 cột!)
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [createRole, setCreateRole] = useState<'TEACHER' | 'PARENT' | 'CHILD'>('CHILD');
+  const [createRole, setCreateRole] = useState<'TEACHER' | 'CHILD'>('CHILD');
   const [fullName, setFullName] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [adultExitPin, setAdultExitPin] = useState('');
   const [childAvatarKey, setChildAvatarKey] = useState('rabbit');
   const [childAgeGroup, setChildAgeGroup] = useState<'3-6' | '6-8'>('3-6');
-  const [childPinType, setChildPinType] = useState<'NONE' | 'ICON_SEQ' | 'PIN_4'>('NONE');
-  const [childPinValue, setChildPinValue] = useState('');
-  const [childIconSeq, setChildIconSeq] = useState<string[]>(['rabbit', 'star', 'apple']);
   const [classId, setClassId] = useState('');
-  const [parentId, setParentId] = useState('');
   const [formMsg, setFormMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -119,12 +113,6 @@ export function AdminPortalPage() {
   const [classNameInput, setClassNameInput] = useState('');
   const [classTeacherId, setClassTeacherId] = useState('');
   const [classSaving, setClassSaving] = useState(false);
-
-  // Modal liên kết Phụ huynh – Trẻ
-  const [showLinkModal, setShowLinkModal] = useState(false);
-  const [linkParentId, setLinkParentId] = useState('');
-  const [linkChildId, setLinkChildId] = useState('');
-  const [linkSaving, setLinkSaving] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -155,33 +143,17 @@ export function AdminPortalPage() {
     setFormMsg(null);
     try {
       if (createRole === 'CHILD') {
-        const resolvedPin =
-          childPinType === 'ICON_SEQ'
-            ? childIconSeq.join('-')
-            : childPinType === 'PIN_4'
-              ? childPinValue.trim()
-              : undefined;
-        if (childPinType === 'PIN_4' && (!resolvedPin || resolvedPin.length < 4)) {
-          setFormMsg('Vui lòng nhập đủ 4 chữ số cho mã PIN của bé.');
-          setSaving(false);
-          return;
-        }
-        if (childPinType === 'ICON_SEQ' && childIconSeq.length < 3) {
-          setFormMsg('Vui lòng chọn đủ 3 hình bí mật cho bé.');
-          setSaving(false);
-          return;
-        }
         await apiRequest('/admin/users/child', {
           method: 'POST',
           body: JSON.stringify({
+            email: email.trim().toLowerCase(),
+            password,
             fullName,
             displayName: displayName || fullName,
             avatarKey: childAvatarKey,
             ageGroup: childAgeGroup,
-            pinType: childPinType,
-            ...(resolvedPin ? { pin: resolvedPin } : {}),
+            pinType: 'NONE',
             ...(classId ? { classId } : {}),
-            ...(parentId ? { parentIds: [parentId] } : {}),
           }),
         });
       } else {
@@ -192,7 +164,6 @@ export function AdminPortalPage() {
             email,
             password,
             role: createRole,
-            ...(adultExitPin.trim() ? { exitPin: adultExitPin.trim() } : {}),
           }),
         });
       }
@@ -201,9 +172,6 @@ export function AdminPortalPage() {
       setDisplayName('');
       setEmail('');
       setPassword('');
-      setAdultExitPin('');
-      setChildPinValue('');
-      setChildPinType('NONE');
       await loadData();
     } catch (err) {
       setFormMsg(err instanceof Error ? err.message : 'Không tạo được tài khoản.');
@@ -360,38 +328,6 @@ export function AdminPortalPage() {
     }
   };
 
-  const handleLinkParentChild = async (e: FormEvent) => {
-    e.preventDefault();
-    setLinkSaving(true);
-    setError(null);
-    try {
-      await apiRequest('/admin/links/parent-child', {
-        method: 'POST',
-        body: JSON.stringify({
-          parentId: linkParentId,
-          childId: linkChildId,
-        }),
-      });
-      setShowLinkModal(false);
-      await loadData();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không tạo được liên kết phụ huynh – trẻ.');
-    } finally {
-      setLinkSaving(false);
-    }
-  };
-
-  const openCreateGameModal = () => {
-    setEditingGame(null);
-    setGameKeyInput('');
-    setGameNameInput('');
-    setGameSubtitleInput('');
-    setGameIconInput('sparkles');
-    setGameProgressionInput('LINEAR');
-    setGameComingSoonInput(false);
-    setShowGameModal(true);
-  };
-
   const openEditGameModal = (g: AdminGameTemplate) => {
     setEditingGame(g);
     setGameKeyInput(g.key);
@@ -453,12 +389,20 @@ export function AdminPortalPage() {
     }
   };
 
+  const handleDeleteGameTemplate = async (g: AdminGameTemplate) => {
+    if (!window.confirm(`Xóa khung trò chơi "${g.name}" (${g.key}) khỏi danh mục?`)) return;
+    setError(null);
+    try {
+      await apiRequest(`/games/${g.id}`, { method: 'DELETE' });
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Không xóa được khung trò chơi.');
+    }
+  };
+
   const teacherCount = users.filter((u) => u.role === 'TEACHER').length;
-  const parentCount = users.filter((u) => u.role === 'PARENT').length;
   const childCount = users.filter((u) => u.role === 'CHILD').length;
   const teachers = users.filter((u) => u.role === 'TEACHER');
-  const parents = users.filter((u) => u.role === 'PARENT');
-  const children = users.filter((u) => u.role === 'CHILD');
 
   return (
     <AdultSidebarLayout
@@ -495,8 +439,8 @@ export function AdminPortalPage() {
                 Quản lý Danh mục Trò chơi
               </h1>
               <p className="text-sm text-[var(--text-secondary)] mt-1">
-                Admin quản lý khung trò chơi toàn hệ thống. Bài học, câu hỏi và thống kê từng lớp do
-                Giáo viên phụ trách.
+                Hệ thống gồm 3 khung trò chơi cốt lõi (Bong bóng, Gắp trứng, Trồng cây). Bài giảng,
+                câu hỏi và thống kê từng lớp do Giáo viên phụ trách.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -510,14 +454,6 @@ export function AdminPortalPage() {
                   className="w-full h-11 rounded-full border-2 border-[var(--border-subtle)] bg-white pl-10 pr-4 text-sm focus:border-[var(--primary)] focus:outline-none"
                 />
               </div>
-              <button
-                type="button"
-                onClick={openCreateGameModal}
-                className="btn-tactile inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[var(--primary)] px-5 text-xs sm:text-sm font-extrabold text-white whitespace-nowrap"
-              >
-                <Plus className="h-4 w-4" />
-                Thêm trò chơi mới
-              </button>
             </div>
           </div>
 
@@ -595,6 +531,17 @@ export function AdminPortalPage() {
                         </>
                       )}
                     </button>
+                    {!['safe_garden', 'egg_picker', 'care_garden'].includes(g.key) && (
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteGameTemplate(g)}
+                        aria-label={`Xóa ${g.name}`}
+                        title="Xóa trò chơi dư thừa"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[var(--border-subtle)] bg-white text-[var(--status-danger)] hover:border-[var(--status-danger)]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -784,18 +731,6 @@ export function AdminPortalPage() {
               <button
                 type="button"
                 onClick={() => {
-                  setLinkParentId(parents[0]?.id ?? '');
-                  setLinkChildId(children[0]?.id ?? '');
-                  setShowLinkModal(true);
-                }}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-4 text-xs sm:text-sm font-bold text-[var(--text-primary)] hover:border-[var(--primary)]"
-              >
-                <Link2 className="h-4 w-4 text-[var(--accent-amber)]" />
-                Liên kết PH–Trẻ
-              </button>
-              <button
-                type="button"
-                onClick={() => {
                   setFormMsg(null);
                   setShowCreateModal(true);
                 }}
@@ -807,11 +742,10 @@ export function AdminPortalPage() {
             </div>
           </div>
 
-          {/* Thanh 4 chỉ số ngang gọn (hairline dividers) */}
-          <div className="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-[var(--border-subtle)] rounded-2xl border-2 border-[var(--border-subtle)] bg-white">
+          {/* Thanh 3 chỉ số ngang gọn (hairline dividers) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--border-subtle)] rounded-2xl border-2 border-[var(--border-subtle)] bg-white">
             {[
               { label: 'Giáo viên', count: teacherCount },
-              { label: 'Phụ huynh', count: parentCount },
               { label: 'Trẻ em', count: childCount },
               { label: 'Lớp học', count: classes.length },
             ].map((stat) => (
@@ -830,7 +764,7 @@ export function AdminPortalPage() {
           <section className="card-tactile rounded-3xl overflow-hidden">
             <div className="p-4 sm:p-5 border-b border-[var(--border-subtle)] flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5">
-                {(['ALL', 'TEACHER', 'PARENT', 'CHILD', 'ADMIN'] as const).map((r) => (
+                {(['ALL', 'TEACHER', 'CHILD', 'ADMIN'] as const).map((r) => (
                   <button
                     key={r}
                     type="button"
@@ -1124,8 +1058,8 @@ export function AdminPortalPage() {
             </div>
 
             <form onSubmit={handleCreate} className="space-y-3.5">
-              <div className="grid grid-cols-3 gap-2">
-                {(['CHILD', 'TEACHER', 'PARENT'] as const).map((r) => (
+              <div className="grid grid-cols-2 gap-2">
+                {(['CHILD', 'TEACHER'] as const).map((r) => (
                   <button
                     key={r}
                     type="button"
@@ -1151,11 +1085,35 @@ export function AdminPortalPage() {
                 />
               </div>
 
-              {createRole === 'CHILD' ? (
+              <div>
+                <label className="block text-xs font-bold mb-1">Email đăng nhập</label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="VD: be.na@truongmamnon.edu.vn"
+                  className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] px-3.5 text-sm"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold mb-1">Mật khẩu (≥ 8 ký tự)</label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] px-3.5 text-sm"
+                />
+              </div>
+
+              {createRole === 'CHILD' && (
                 <>
                   <div>
                     <label className="block text-xs font-bold mb-1">
-                      Biệt danh hiện trên màn chọn bé
+                      Biệt danh hiển thị của bé
                     </label>
                     <input
                       required
@@ -1166,9 +1124,7 @@ export function AdminPortalPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold mb-1.5">
-                      Hình con vật đại diện (giúp bé 3–5 tuổi nhận ra mình)
-                    </label>
+                    <label className="block text-xs font-bold mb-1.5">Hình con vật đại diện</label>
                     <div className="grid grid-cols-4 gap-2">
                       {CHILD_AVATARS.map((av) => {
                         const AvIcon = av.Icon;
@@ -1209,145 +1165,20 @@ export function AdminPortalPage() {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold mb-1">Kiểu mở khóa cho bé</label>
+                      <label className="block text-xs font-bold mb-1">Xếp vào lớp</label>
                       <select
-                        value={childPinType}
-                        onChange={(e) =>
-                          setChildPinType(e.target.value as 'NONE' | 'ICON_SEQ' | 'PIN_4')
-                        }
+                        value={classId}
+                        onChange={(e) => setClassId(e.target.value)}
                         className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] px-3 text-sm bg-white"
                       >
-                        <option value="NONE">1 chạm (Khuyên dùng 3–5t)</option>
-                        <option value="ICON_SEQ">3 hình con vật</option>
-                        <option value="PIN_4">PIN 4 chữ số</option>
+                        <option value="">-- Chọn lớp --</option>
+                        {classes.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
                       </select>
                     </div>
-                  </div>
-
-                  {childPinType === 'PIN_4' && (
-                    <div>
-                      <label className="block text-xs font-bold mb-1">Mã PIN 4 chữ số của bé</label>
-                      <input
-                        required
-                        inputMode="numeric"
-                        minLength={4}
-                        maxLength={4}
-                        value={childPinValue}
-                        onChange={(e) =>
-                          setChildPinValue(e.target.value.replace(/\D/g, '').slice(0, 4))
-                        }
-                        placeholder="VD: 2580"
-                        className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] px-3.5 text-sm font-bold tracking-widest"
-                      />
-                    </div>
-                  )}
-
-                  {childPinType === 'ICON_SEQ' && (
-                    <div className="rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-3 space-y-2">
-                      <div className="flex items-center justify-between text-xs font-bold">
-                        <span>Chuỗi 3 hình bí mật ({childIconSeq.length}/3)</span>
-                        <button
-                          type="button"
-                          onClick={() => setChildIconSeq([])}
-                          className="text-[var(--primary)] underline"
-                        >
-                          Chọn lại
-                        </button>
-                      </div>
-                      <div className="flex gap-1.5 flex-wrap">
-                        {PIN_PICTURE_OPTIONS.map((pic) => {
-                          const PIcon = pic.Icon;
-                          return (
-                            <button
-                              key={pic.id}
-                              type="button"
-                              disabled={childIconSeq.length >= 3}
-                              onClick={() => setChildIconSeq((prev) => [...prev, pic.id])}
-                              className={`inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-bold ${pic.bgClass} ${pic.textClass} disabled:opacity-50`}
-                            >
-                              <PIcon className="h-3.5 w-3.5" />
-                              {pic.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <p className="text-[11px] font-semibold text-[var(--text-secondary)]">
-                        Đã chọn:{' '}
-                        {childIconSeq
-                          .map((id) => PIN_PICTURE_OPTIONS.find((p) => p.id === id)?.label ?? id)
-                          .join(' → ') || 'Chưa chọn'}
-                      </p>
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="block text-xs font-bold mb-1">Xếp vào lớp</label>
-                    <select
-                      value={classId}
-                      onChange={(e) => setClassId(e.target.value)}
-                      className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] px-3 text-sm bg-white"
-                    >
-                      <option value="">-- Chọn lớp --</option>
-                      {classes.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {c.name} ({c.joinCode})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold mb-1">Liên kết Phụ huynh</label>
-                    <select
-                      value={parentId}
-                      onChange={(e) => setParentId(e.target.value)}
-                      className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] px-3 text-sm bg-white"
-                    >
-                      <option value="">-- Chọn phụ huynh (tùy chọn) --</option>
-                      {parents.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.fullName} ({p.email})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div>
-                    <label className="block text-xs font-bold mb-1">Email đăng nhập</label>
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] px-3.5 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold mb-1">Mật khẩu (≥ 8 ký tự)</label>
-                    <input
-                      type="password"
-                      required
-                      minLength={8}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] px-3.5 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold mb-1">
-                      Mã PIN thoát Góc của bé (4–8 số, tùy chọn)
-                    </label>
-                    <input
-                      type="password"
-                      inputMode="numeric"
-                      minLength={4}
-                      maxLength={8}
-                      value={adultExitPin}
-                      onChange={(e) => setAdultExitPin(e.target.value)}
-                      placeholder="VD: 2468"
-                      className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] px-3.5 text-sm"
-                    />
                   </div>
                 </>
               )}
@@ -1395,18 +1226,39 @@ export function AdminPortalPage() {
               </div>
               <div>
                 <label className="block text-xs font-bold mb-1">Giáo viên phụ trách</label>
-                <select
-                  required
-                  value={classTeacherId}
-                  onChange={(e) => setClassTeacherId(e.target.value)}
-                  className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-sm"
-                >
-                  {teachers.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.fullName} ({t.email})
-                    </option>
-                  ))}
-                </select>
+                {teachers.length === 0 ? (
+                  <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-muted)] p-3.5 space-y-2 text-xs text-[var(--text-secondary)]">
+                    <p className="font-bold text-[var(--text-primary)]">
+                      Chưa có tài khoản Giáo viên nào trong hệ thống.
+                    </p>
+                    <p>Hãy tạo ít nhất 1 tài khoản Giáo viên trước để gán phụ trách lớp học.</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowClassModal(false);
+                        setCreateRole('TEACHER');
+                        setShowCreateModal(true);
+                      }}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[var(--primary)] px-4 text-xs font-extrabold text-white"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Tạo tài khoản Giáo viên ngay
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    required
+                    value={classTeacherId}
+                    onChange={(e) => setClassTeacherId(e.target.value)}
+                    className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-sm"
+                  >
+                    {teachers.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.fullName} ({t.email})
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
               <button
                 type="submit"
@@ -1420,62 +1272,6 @@ export function AdminPortalPage() {
         </div>
       )}
 
-      {/* Modal liên kết Phụ huynh – Trẻ */}
-      {showLinkModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-md rounded-3xl bg-white border-2 border-[var(--border-subtle)] p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold">Liên kết Phụ huynh – Trẻ</h2>
-              <button type="button" onClick={() => setShowLinkModal(false)} aria-label="Đóng">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <form onSubmit={handleLinkParentChild} className="space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold mb-1">Phụ huynh</label>
-                <select
-                  required
-                  value={linkParentId}
-                  onChange={(e) => setLinkParentId(e.target.value)}
-                  className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-sm"
-                >
-                  {parents.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.fullName} ({p.email})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-bold mb-1">Trẻ em</label>
-                <select
-                  required
-                  value={linkChildId}
-                  onChange={(e) => setLinkChildId(e.target.value)}
-                  className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-sm"
-                >
-                  {children.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.childProfile?.displayName ?? c.fullName} ({c.childProfile?.studentCode})
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <button
-                type="submit"
-                disabled={linkSaving || parents.length === 0 || children.length === 0}
-                className="btn-tactile w-full min-h-12 rounded-full bg-[var(--primary)] text-sm font-extrabold text-white"
-              >
-                {linkSaving ? 'Đang lưu...' : 'Xác nhận liên kết'}
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
       {/* Modal thêm / sửa Danh mục Trò chơi (Admin quản lý khung trò chơi) */}
       {showGameModal && (
         <div

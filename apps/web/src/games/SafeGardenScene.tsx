@@ -8,6 +8,7 @@ import {
   Heart,
   Home,
   IdCard,
+  RotateCcw,
   Shield,
   Sparkles,
   Star,
@@ -51,6 +52,7 @@ export function SafeGardenScene({
   solvedIds,
   muted,
   onToggleMute,
+  onRestart,
   onBack,
   onSelectQuestion,
 }: GameSceneProps) {
@@ -222,6 +224,19 @@ export function SafeGardenScene({
                 />
               </div>
             </div>
+
+            {onRestart && solvedCount > 0 && (
+              <button
+                type="button"
+                onClick={onRestart}
+                aria-label="Chơi lại từ đầu"
+                title="Chơi lại từ đầu"
+                className="inline-flex h-11 w-11 sm:h-12 sm:w-auto sm:px-3.5 items-center justify-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white text-xs sm:text-sm font-bold text-[var(--text-primary)] hover:border-[var(--primary)]"
+              >
+                <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5 text-[var(--primary)]" />
+                <span className="hidden lg:inline">Chơi lại</span>
+              </button>
+            )}
 
             <button
               type="button"
