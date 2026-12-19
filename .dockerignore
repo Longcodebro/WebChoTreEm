@@ -1,0 +1,9 @@
+node_modules
+.git
+.env
+dist
+coverage
+Document
+docs
+playwright-report
+test-results

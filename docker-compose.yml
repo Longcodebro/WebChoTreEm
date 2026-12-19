@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vuonquyen-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-webchotreem}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-webchotreem_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-webchotreem}
+    ports:
+      - '5432:5432'
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-webchotreem} -d ${POSTGRES_DB:-webchotreem}']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  s3:
+    # RustFS là bản thay thế mã nguồn mở tương thích 100% S3 API (tương đương Cloudflare R2 trên prod)
+    image: rustfs/rustfs:latest
+    container_name: vuonquyen-s3
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY_ID:-minioadmin}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_ACCESS_KEY:-minioadmin123}
+      RUSTFS_CONSOLE_ENABLE: 'true'
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - s3_data:/data
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: vuonquyen-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      s3:
+        condition: service_started
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-webchotreem}:${POSTGRES_PASSWORD:-webchotreem_dev_pass}@postgres:5432/${POSTGRES_DB:-webchotreem}?schema=public
+      DIRECT_URL: postgresql://${POSTGRES_USER:-webchotreem}:${POSTGRES_PASSWORD:-webchotreem_dev_pass}@postgres:5432/${POSTGRES_DB:-webchotreem}?schema=public
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-me-access-secret-min-32-chars-dev-only}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-refresh-secret-min-32-chars-dev-only}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      JWT_REFRESH_TTL_DAYS: ${JWT_REFRESH_TTL_DAYS:-7}
+      S3_ENDPOINT: http://s3:9000
+      S3_PUBLIC_ENDPOINT: http://localhost:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: ${S3_BUCKET:-vuon-quyen-media}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-minioadmin}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-minioadmin123}
+      S3_FORCE_PATH_STYLE: 'true'
+    ports:
+      - '${API_PORT:-4000}:3000'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://localhost:3000/health || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pg_data:
+  s3_data:

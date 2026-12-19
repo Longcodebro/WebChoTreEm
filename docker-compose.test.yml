@@ -1,0 +1,26 @@
+services:
+  postgres-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: webchotreem_test
+      POSTGRES_PASSWORD: webchotreem_test_pass
+      POSTGRES_DB: webchotreem_test
+    ports:
+      - '5433:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U webchotreem_test -d webchotreem_test']
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  s3-test:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: minioadmin
+      RUSTFS_SECRET_KEY: minioadmin123
+    ports:
+      - '9002:9000'
+    tmpfs:
+      - /data
