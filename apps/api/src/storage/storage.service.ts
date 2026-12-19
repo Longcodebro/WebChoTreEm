@@ -33,9 +33,13 @@ export class StorageService implements OnModuleInit {
       .replace(/\/$/, '');
     this.bucket = this.configService.get<string>('S3_BUCKET', 'vuon-quyen-media');
 
+    const isLocalS3 =
+      this.publicEndpoint.includes('localhost') || this.publicEndpoint.includes('127.0.0.1');
+
+    // Luôn dùng forcePathStyle: true cho cả RustFS/MinIO local lẫn Cloudflare R2 S3 API (tránh lỗi chứng chỉ TLS wildcard trên R2)
     const sharedConfig = {
       region: this.configService.get<string>('S3_REGION', 'auto'),
-      forcePathStyle: this.configService.get<string>('S3_FORCE_PATH_STYLE', 'true') === 'true',
+      forcePathStyle: true,
       // Tắt tự động gắn x-amz-checksum-crc32=AAAAAA== của AWS SDK v3 để trình duyệt PUT thẳng lên RustFS/MinIO/R2 không bị 400 BadDigest
       requestChecksumCalculation: 'WHEN_REQUIRED' as const,
       responseChecksumValidation: 'WHEN_REQUIRED' as const,
@@ -51,10 +55,10 @@ export class StorageService implements OnModuleInit {
       endpoint,
     });
 
-    // signingClient luôn ký Presigned URL theo S3_PUBLIC_ENDPOINT (vd http://localhost:9000 hoặc R2 endpoint) để trình duyệt truy cập được
+    // Local Docker ký theo S3_PUBLIC_ENDPOINT (localhost:9000); Cloudflare R2 ký theo S3_ENDPOINT (*.r2.cloudflarestorage.com) vì domain đọc pub-*.r2.dev không nhận lệnh PUT
     this.signingClient = new S3Client({
       ...sharedConfig,
-      endpoint: this.publicEndpoint,
+      endpoint: isLocalS3 ? this.publicEndpoint : endpoint,
     });
   }
 
@@ -167,8 +171,13 @@ export class StorageService implements OnModuleInit {
       ContentLength: dto.fileSizeBytes,
     });
 
+    const isLocalS3 =
+      this.publicEndpoint.includes('localhost') || this.publicEndpoint.includes('127.0.0.1');
     const uploadUrl = await getSignedUrl(this.signingClient, command, { expiresIn: 300 });
-    const publicUrl = `${this.publicEndpoint}/${this.bucket}/${storageKey}`;
+    // Local S3 đọc theo đường dẫn /<bucket>/<key>, còn Cloudflare R2 (pub-*.r2.dev / custom domain) đã trỏ thẳng vào bucket gốc
+    const publicUrl = isLocalS3
+      ? `${this.publicEndpoint}/${this.bucket}/${storageKey}`
+      : `${this.publicEndpoint}/${storageKey}`;
 
     return {
       uploadUrl,

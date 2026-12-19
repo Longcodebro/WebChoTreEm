@@ -40,6 +40,26 @@ describe('StorageService (Unit + S3 Mock)', () => {
     expect(res.publicUrl).toContain('/vuon-quyen-media/audios/');
   });
 
+  it('trả publicUrl không lặp tên bucket khi dùng Cloudflare R2 (pub-*.r2.dev)', async () => {
+    const r2Config = new ConfigService({
+      S3_ENDPOINT: 'https://abc123.r2.cloudflarestorage.com',
+      S3_PUBLIC_ENDPOINT: 'https://pub-demo123.r2.dev',
+      S3_BUCKET: 'vuon-quyen-media',
+      S3_REGION: 'auto',
+      S3_ACCESS_KEY_ID: 'r2key',
+      S3_SECRET_ACCESS_KEY: 'r2secret',
+    });
+    const r2Service = new StorageService(r2Config);
+    const res = await r2Service.createPresignedUpload({
+      mediaType: 'image',
+      contentType: 'image/webp',
+      fileSizeBytes: 50_000,
+      fileName: 'hinh-1.webp',
+    });
+
+    expect(res.publicUrl).toMatch(/^https:\/\/pub-demo123\.r2\.dev\/images\/\d+-.+\.webp$/);
+  });
+
   it('từ chối ảnh vượt quá 2MB', async () => {
     await expect(
       service.createPresignedUpload({

@@ -1,7 +1,7 @@
 [
   {
     "AllowedOrigins": [
-      "https://vuonquyencuabe.vercel.app",
+      "https://web-cho-tre-em.vercel.app",
       "http://localhost:5173"
     ],
     "AllowedMethods": [
