@@ -1,0 +1,253 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  ADMIN
+  TEACHER
+  PARENT
+  CHILD
+}
+
+enum ChildPinType {
+  NONE
+  PIN_4
+  ICON_SEQ
+}
+
+enum ProgressionType {
+  LINEAR
+  LEVEL_GROUPS
+  THREE_STAGES
+}
+
+enum DeviceType {
+  DESKTOP
+  TABLET
+  MOBILE
+}
+
+enum PlaySessionStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  HIDDEN
+  ARCHIVED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String?   @unique
+  passwordHash String?   @map("password_hash")
+  exitPinHash  String?   @map("exit_pin_hash")
+  role         UserRole
+  fullName     String    @map("full_name")
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  childProfile        ChildProfile?
+  taughtClasses       Classroom[]        @relation("TeacherClasses")
+  parentLinks         ParentChildLink[]  @relation("ParentUser")
+  childLinks          ParentChildLink[]  @relation("ChildUser")
+  refreshTokens       RefreshToken[]
+  createdPacks        QuestionPack[]     @relation("PackAuthor")
+  createdAssignments  GameAssignment[]   @relation("AssignmentAuthor")
+  directAssignments   GameAssignment[]   @relation("AssignedChild")
+  playSessions        PlaySession[]      @relation("ChildSessions")
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id                String    @id @default(cuid())
+  userId            String    @map("user_id")
+  tokenHash         String    @unique @map("token_hash")
+  familyId          String    @map("family_id")
+  isChildModeLocked Boolean   @default(false) @map("is_child_mode_locked")
+  actingChildId     String?   @map("acting_child_id")
+  expiresAt         DateTime  @map("expires_at")
+  revokedAt         DateTime? @map("revoked_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model Classroom {
+  id        String   @id @default(cuid())
+  name      String
+  joinCode  String   @unique @map("join_code")
+  teacherId String   @map("teacher_id")
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  teacher     User             @relation("TeacherClasses", fields: [teacherId], references: [id])
+  children    ChildProfile[]
+  assignments GameAssignment[]
+
+  @@index([teacherId])
+  @@map("classes")
+}
+
+model ChildProfile {
+  userId      String       @id @map("user_id")
+  studentCode String       @unique @map("student_code")
+  displayName String       @map("display_name")
+  avatarKey   String       @default("rabbit") @map("avatar_key")
+  pinType     ChildPinType @default(NONE) @map("pin_type")
+  pinHash     String?      @map("pin_hash")
+  ageGroup    String       @default("4-8") @map("age_group")
+  classId     String?      @map("class_id")
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classroom Classroom? @relation(fields: [classId], references: [id], onDelete: SetNull)
+
+  @@index([classId])
+  @@map("child_profiles")
+}
+
+model ParentChildLink {
+  parentId  String   @map("parent_id")
+  childId   String   @map("child_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  parent User @relation("ParentUser", fields: [parentId], references: [id], onDelete: Cascade)
+  child  User @relation("ChildUser", fields: [childId], references: [id], onDelete: Cascade)
+
+  @@id([parentId, childId])
+  @@index([childId])
+  @@map("parent_child_links")
+}
+
+model QuestionPack {
+  id          String   @id @default(cuid())
+  packKey     String?  @unique @map("pack_key")
+  title       String
+  topic       String
+  ageGroup    String   @default("4-8") @map("age_group")
+  isShared    Boolean  @default(true) @map("is_shared")
+  createdById String?  @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  createdBy   User?            @relation("PackAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  questions   Question[]
+  assignments GameAssignment[]
+
+  @@map("question_packs")
+}
+
+model Question {
+  id             String   @id @default(cuid())
+  packId         String   @map("pack_id")
+  orderIndex     Int      @map("order_index")
+  promptText     String   @map("prompt_text")
+  promptImageUrl String?  @map("prompt_image_url")
+  audioUrl       String?  @map("audio_url")
+  optionsJson    Json     @map("options_json")
+  correctKey     String   @map("correct_key")
+  metadataJson   Json?    @map("metadata_json")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  pack     QuestionPack      @relation(fields: [packId], references: [id], onDelete: Cascade)
+  attempts QuestionAttempt[]
+
+  @@unique([packId, orderIndex])
+  @@index([packId])
+  @@map("questions")
+}
+
+model Game {
+  id              String          @id @default(cuid())
+  key             String          @unique
+  name            String
+  subtitle        String
+  iconKey         String          @map("icon_key")
+  progressionType ProgressionType @map("progression_type")
+  isComingSoon    Boolean         @default(false) @map("is_coming_soon")
+  sortOrder       Int             @default(0) @map("sort_order")
+  configJson      Json?           @map("config_json")
+
+  assignments GameAssignment[]
+
+  @@map("games")
+}
+
+model GameAssignment {
+  id               String           @id @default(cuid())
+  gameId           String           @map("game_id")
+  packId           String           @map("pack_id")
+  classId          String?          @map("class_id")
+  childId          String?          @map("child_id")
+  assignedById     String?          @map("assigned_by_id")
+  customTitle      String?          @map("custom_title")
+  customCoverUrl   String?          @map("custom_cover_url")
+  timeLimitSeconds Int?             @map("time_limit_seconds")
+  status           AssignmentStatus @default(ACTIVE)
+  isActive         Boolean          @default(true) @map("is_active")
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  game       Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  pack       QuestionPack  @relation(fields: [packId], references: [id], onDelete: Cascade)
+  classroom  Classroom?    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  child      User?         @relation("AssignedChild", fields: [childId], references: [id], onDelete: Cascade)
+  assignedBy User?         @relation("AssignmentAuthor", fields: [assignedById], references: [id], onDelete: SetNull)
+  sessions   PlaySession[]
+
+  @@index([classId, status])
+  @@index([childId])
+  @@map("game_assignments")
+}
+
+model PlaySession {
+  id                   String            @id @default(cuid())
+  childId              String            @map("child_id")
+  assignmentId         String            @map("assignment_id")
+  deviceType           DeviceType        @default(DESKTOP) @map("device_type")
+  startedAt            DateTime          @default(now()) @map("started_at")
+  completedAt          DateTime?         @map("completed_at")
+  totalQuestions       Int               @map("total_questions")
+  answeredCount        Int               @default(0) @map("answered_count")
+  firstTryCorrectCount Int               @default(0) @map("first_try_correct_count")
+  status               PlaySessionStatus @default(IN_PROGRESS)
+
+  child      User              @relation("ChildSessions", fields: [childId], references: [id], onDelete: Cascade)
+  assignment GameAssignment    @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  attempts   QuestionAttempt[]
+
+  @@index([childId, assignmentId, status])
+  @@map("play_sessions")
+}
+
+model QuestionAttempt {
+  id              String   @id @default(cuid())
+  clientAttemptId String   @unique @map("client_attempt_id")
+  sessionId       String   @map("session_id")
+  questionId      String   @map("question_id")
+  attemptNumber   Int      @map("attempt_number")
+  selectedKey     String   @map("selected_key")
+  isCorrect       Boolean  @map("is_correct")
+  responseTimeMs  Int      @map("response_time_ms")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  session  PlaySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  question Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, questionId])
+  @@map("question_attempts")
+}

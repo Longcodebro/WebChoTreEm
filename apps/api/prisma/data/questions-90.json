@@ -1,0 +1,2069 @@
+[
+  {
+    "packKey": "pack_safe_garden_v1",
+    "gameKey": "safe_garden",
+    "title": "Vườn an toàn — Quyền được bảo vệ",
+    "topic": "Quyền được bảo vệ",
+    "ageGroup": "4-8",
+    "questions": [
+      {
+        "orderIndex": 1,
+        "promptText": "Khi gặp người lạ, con có nên tự ý đi theo họ không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Có"
+          },
+          {
+            "key": "B",
+            "text": "Không"
+          },
+          {
+            "key": "C",
+            "text": "Con sẽ đi theo nếu họ cho quà"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 2,
+        "promptText": "Ai là người có thể chăm sóc và bảo vệ con?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bố mẹ, thầy cô"
+          },
+          {
+            "key": "B",
+            "text": "Người lạ"
+          },
+          {
+            "key": "C",
+            "text": "Người không quen biết"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 3,
+        "promptText": "Khi bị ngã và đau, con có quyền được người lớn quan tâm, chăm sóc không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Có."
+          },
+          {
+            "key": "B",
+            "text": "Không."
+          },
+          {
+            "key": "C",
+            "text": "Chỉ khi con bị đau nặng."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 4,
+        "promptText": "Người khác có được tự ý đánh con không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Có"
+          },
+          {
+            "key": "B",
+            "text": "Không"
+          },
+          {
+            "key": "C",
+            "text": "Chỉ khi con mắc lỗi"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 5,
+        "promptText": "Khi đi chơi ở nơi đông người, con có được bố mẹ hoặc người thân đưa đi không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Có."
+          },
+          {
+            "key": "B",
+            "text": "Không."
+          },
+          {
+            "key": "C",
+            "text": "Chỉ khi con yêu cầu."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 6,
+        "promptText": "Nếu người lạ tự ý nắm tay và muốn đưa con đi, con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đi theo người đó."
+          },
+          {
+            "key": "B",
+            "text": "Nói không, tìm đến người lớn đáng tin cậy để giúp đỡ."
+          },
+          {
+            "key": "C",
+            "text": "Im lặng và làm theo."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 7,
+        "promptText": "Cơ thể của con có cần được tôn trọng và bảo vệ không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Có"
+          },
+          {
+            "key": "B",
+            "text": "Không"
+          },
+          {
+            "key": "C",
+            "text": "Chỉ khi ở nhà"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 8,
+        "promptText": "Khi cảm thấy sợ hãi hoặc không an toàn, con nên nói với ai?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Người lớn đáng tin cậy"
+          },
+          {
+            "key": "B",
+            "text": "Không nói với ai"
+          },
+          {
+            "key": "C",
+            "text": "Người lạ trên đường"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 9,
+        "promptText": "Việc nào sau đây là hành vi bảo vệ trẻ em?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chăm sóc khi trẻ bị ốm"
+          },
+          {
+            "key": "B",
+            "text": "Đánh mắng trẻ"
+          },
+          {
+            "key": "C",
+            "text": "Bỏ mặc trẻ khi gặp nguy hiểm"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 10,
+        "promptText": "Trẻ em có quyền được bảo vệ khỏi những hành vi nào?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bạo lực và xâm hại"
+          },
+          {
+            "key": "B",
+            "text": "Vui chơi"
+          },
+          {
+            "key": "C",
+            "text": "Học tập"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 11,
+        "promptText": "Khi đang chơi ở sân trường, con thấy một bạn vô tình bị ngã. Con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chạy đến hỏi thăm và báo cô giáo."
+          },
+          {
+            "key": "B",
+            "text": "Cười bạn."
+          },
+          {
+            "key": "C",
+            "text": "Bỏ đi chơi tiếp."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 12,
+        "promptText": "Vì sao không nên đánh bạn khi bạn mắc lỗi?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Vì có thể làm bạn bị đau và tổn thương."
+          },
+          {
+            "key": "B",
+            "text": "Vì bạn sẽ không chơi với con nữa."
+          },
+          {
+            "key": "C",
+            "text": "Vì cô giáo sẽ không cho con chơi."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 13,
+        "promptText": "Khi có người lạ hỏi địa chỉ nhà, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Nói ngay địa chỉ"
+          },
+          {
+            "key": "B",
+            "text": "Không tự ý cung cấp và báo người lớn"
+          },
+          {
+            "key": "C",
+            "text": "Dẫn người đó về nhà"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 14,
+        "promptText": "Khi bị người khác làm cho sợ hãi, con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Im lặng và không nói với ai."
+          },
+          {
+            "key": "B",
+            "text": "Nói với bố mẹ, cô giáo hoặc người lớn đáng tin cậy."
+          },
+          {
+            "key": "C",
+            "text": "Làm theo mọi yêu cầu của người đó."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 15,
+        "promptText": "Khi bạn bị ốm ở lớp, con nghĩ cô giáo nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Quan tâm, chăm sóc và thông báo cho gia đình"
+          },
+          {
+            "key": "B",
+            "text": "Bỏ mặc bạn"
+          },
+          {
+            "key": "C",
+            "text": "Bảo bạn tự về nhà"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 16,
+        "promptText": "Khi có người tự ý lấy đồ của con mà chưa được con đồng ý, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Im lặng và không quan tâm."
+          },
+          {
+            "key": "B",
+            "text": "Báo với cô giáo hoặc người lớn để được giúp đỡ."
+          },
+          {
+            "key": "C",
+            "text": "Tự ý lấy đồ của người khác để trả lại."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 17,
+        "promptText": "Khi bị lạc ở siêu thị, con có quyền được nhân viên bảo vệ hoặc người có trách nhiệm giúp đỡ tìm người thân không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Có."
+          },
+          {
+            "key": "B",
+            "text": "Không."
+          },
+          {
+            "key": "C",
+            "text": "Chỉ khi con khóc."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 18,
+        "promptText": "Vì sao không nên nhận quà và đi theo người lạ khi chưa được người thân đồng ý?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Vì có thể gặp nguy hiểm"
+          },
+          {
+            "key": "B",
+            "text": "Vì quà không đẹp"
+          },
+          {
+            "key": "C",
+            "text": "Vì người lạ không biết chơi"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 19,
+        "promptText": "Nếu có người chụp ảnh con mà chưa được sự đồng ý của con và người chăm sóc, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đồng ý ngay"
+          },
+          {
+            "key": "B",
+            "text": "Nói với người lớn đáng tin cậy"
+          },
+          {
+            "key": "C",
+            "text": "Tự đi theo người đó"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 20,
+        "promptText": "Khi bị các bạn trêu chọc khiến con buồn và sợ hãi, con có tìm sự giúp đỡ không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Có, con sẽ nói với cô giáo hoặc bố mẹ."
+          },
+          {
+            "key": "B",
+            "text": "Không, con sẽ im lặng."
+          },
+          {
+            "key": "C",
+            "text": "Con sẽ trêu chọc lại các bạn."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 21,
+        "promptText": "Một người lạ nói rằng bố mẹ nhờ đến đón con. Con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đi theo ngay"
+          },
+          {
+            "key": "B",
+            "text": "Kiểm tra lại với cô giáo hoặc người thân đáng tin cậy"
+          },
+          {
+            "key": "C",
+            "text": "Tự đi về cùng người đó"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 22,
+        "promptText": "Khi bị lạc ở công viên và không tìm thấy bố mẹ, con nên làm gì để được bảo vệ an toàn?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đi theo một người lạ để nhờ đưa về."
+          },
+          {
+            "key": "B",
+            "text": "Ở lại nơi an toàn và nhờ nhân viên bảo vệ hoặc người có trách nhiệm giúp đỡ."
+          },
+          {
+            "key": "C",
+            "text": "Tự đi tìm đường về nhà."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 23,
+        "promptText": "Một bạn nói rằng: “Bạn nhỏ thì phải chịu đựng khi bị người khác đánh”. Con sẽ trả lời thế nào?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đúng, vì bạn nhỏ phải nghe lời"
+          },
+          {
+            "key": "B",
+            "text": "Không đúng, trẻ em có quyền được bảo vệ khỏi bạo lực"
+          },
+          {
+            "key": "C",
+            "text": "Không biết"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 24,
+        "promptText": "Nếu có người yêu cầu con giữ bí mật về việc làm con sợ hãi hoặc không thoải mái, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Giữ bí mật mãi mãi"
+          },
+          {
+            "key": "B",
+            "text": "Kể với người lớn"
+          },
+          {
+            "key": "C",
+            "text": "Không nói với ai"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 25,
+        "promptText": "Nếu con bị người lớn quát mắng và đối xử không công bằng, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chịu đựng và không nói"
+          },
+          {
+            "key": "B",
+            "text": "Tìm người lớn đáng tin cậy để chia sẻ và nhờ giúp đỡ"
+          },
+          {
+            "key": "C",
+            "text": "Bỏ nhà đi"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 26,
+        "promptText": "Khi một người muốn xem hoặc chạm vào vùng riêng tư của con khiến con không thoải mái, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Im lặng vì đó là người lớn"
+          },
+          {
+            "key": "B",
+            "text": "Nói không, rời khỏi tình huống nếu có thể và kể ngay với người lớn đáng tin cậy"
+          },
+          {
+            "key": "C",
+            "text": "Làm theo yêu cầu"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 27,
+        "promptText": "Nếu nhìn thấy một em nhỏ đang khóc và bị lạc, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bỏ đi"
+          },
+          {
+            "key": "B",
+            "text": "Báo cho người lớn hoặc nhân viên bảo vệ gần đó"
+          },
+          {
+            "key": "C",
+            "text": "Tự đưa em đi tìm nhà"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 28,
+        "promptText": "Nếu một bạn bị các bạn khác chê cười vì ngoại hình hoặc hoàn cảnh gia đình, con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Cười cùng mọi người"
+          },
+          {
+            "key": "B",
+            "text": "Không tham gia trêu chọc, động viên bạn và báo cô giáo nếu cần"
+          },
+          {
+            "key": "C",
+            "text": "Tránh xa bạn"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 29,
+        "promptText": "Nếu có một người làm con cảm thấy sợ hãi và yêu cầu con không được kể với ai, con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Giữ bí mật và không nói với ai."
+          },
+          {
+            "key": "B",
+            "text": "Kể lại sự việc với bố mẹ hoặc người lớn đáng tin cậy."
+          },
+          {
+            "key": "C",
+            "text": "Giả vờ như không có chuyện gì xảy ra."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      },
+      {
+        "orderIndex": 30,
+        "promptText": "Nếu một người bạn bị đối xử không công bằng vì có hoàn cảnh khó khăn, con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Không chơi cùng bạn."
+          },
+          {
+            "key": "B",
+            "text": "Cười chê bạn."
+          },
+          {
+            "key": "C",
+            "text": "Tôn trọng, quan tâm và đối xử bình đẳng với bạn."
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {}
+      }
+    ]
+  },
+  {
+    "packKey": "pack_egg_picker_v1",
+    "gameKey": "egg_picker",
+    "title": "Vườn vui chơi — Quyền được vui chơi",
+    "topic": "Quyền được vui chơi",
+    "ageGroup": "4-8",
+    "questions": [
+      {
+        "orderIndex": 1,
+        "promptText": "Trẻ em có quyền được làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Vui chơi."
+          },
+          {
+            "key": "B",
+            "text": "Làm việc nặng."
+          },
+          {
+            "key": "C",
+            "text": "Ở nhà suốt ngày."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 1,
+          "animalType": "chicken"
+        }
+      },
+      {
+        "orderIndex": 2,
+        "promptText": "Đâu là hoạt động vui chơi?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Rửa tay."
+          },
+          {
+            "key": "B",
+            "text": "Xếp hình."
+          },
+          {
+            "key": "C",
+            "text": "Đánh răng."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 1,
+          "animalType": "chicken"
+        }
+      },
+      {
+        "orderIndex": 3,
+        "promptText": "Con thường được vui chơi ở đâu?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Sân trường."
+          },
+          {
+            "key": "B",
+            "text": "Lòng đường."
+          },
+          {
+            "key": "C",
+            "text": "Công trường xây dựng."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 1,
+          "animalType": "chicken"
+        }
+      },
+      {
+        "orderIndex": 4,
+        "promptText": "Trò chơi nào giúp con vận động?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đọc sách."
+          },
+          {
+            "key": "B",
+            "text": "Ngủ trưa."
+          },
+          {
+            "key": "C",
+            "text": "Nhảy qua vòng."
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 2,
+          "animalType": "chicken"
+        }
+      },
+      {
+        "orderIndex": 5,
+        "promptText": "Vào giờ chơi, con có thể làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chọn trò chơi mình thích."
+          },
+          {
+            "key": "B",
+            "text": "Giành đồ chơi của bạn."
+          },
+          {
+            "key": "C",
+            "text": "Ngăn bạn cùng chơi."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 2,
+          "animalType": "chicken"
+        }
+      },
+      {
+        "orderIndex": 6,
+        "promptText": "Đồ chơi nào an toàn cho con?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đồ chơi bị vỡ."
+          },
+          {
+            "key": "B",
+            "text": "Đồ chơi có cạnh sắc."
+          },
+          {
+            "key": "C",
+            "text": "Đồ chơi phù hợp với lứa tuổi."
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 2,
+          "animalType": "chicken"
+        }
+      },
+      {
+        "orderIndex": 7,
+        "promptText": "Chơi cùng bạn giúp con điều gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Học cách chia sẻ."
+          },
+          {
+            "key": "B",
+            "text": "Luôn giành phần thắng."
+          },
+          {
+            "key": "C",
+            "text": "Không cần nghe ai."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 3,
+          "animalType": "chicken"
+        }
+      },
+      {
+        "orderIndex": 8,
+        "promptText": "Bạn nào có quyền được vui chơi?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chỉ bạn trai."
+          },
+          {
+            "key": "B",
+            "text": "Chỉ bạn gái."
+          },
+          {
+            "key": "C",
+            "text": "Tất cả các bạn."
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 3,
+          "animalType": "chicken"
+        }
+      },
+      {
+        "orderIndex": 9,
+        "promptText": "Khi chơi cùng bạn, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chia sẻ đồ chơi."
+          },
+          {
+            "key": "B",
+            "text": "Giành đồ chơi."
+          },
+          {
+            "key": "C",
+            "text": "Xô đẩy bạn."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 3,
+          "animalType": "chicken"
+        }
+      },
+      {
+        "orderIndex": 10,
+        "promptText": "Vui chơi giúp con như thế nào?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Vui vẻ và khỏe mạnh."
+          },
+          {
+            "key": "B",
+            "text": "Không cần học nữa."
+          },
+          {
+            "key": "C",
+            "text": "Không cần vận động."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 4,
+          "animalType": "duck"
+        }
+      },
+      {
+        "orderIndex": 11,
+        "promptText": "Lan muốn chơi xây dựng nhưng Lan nghe nói rằng : “Bạn gái không được chơi xây dựng!”. Con sẽ chọn cách nào?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Mời Lan cùng chơi."
+          },
+          {
+            "key": "B",
+            "text": "Không cho Lan chơi."
+          },
+          {
+            "key": "C",
+            "text": "Cười Lan."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 4,
+          "animalType": "duck"
+        }
+      },
+      {
+        "orderIndex": 12,
+        "promptText": "Minh đang chơi xếp hình. Con muốn chơi cùng Minh. Con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Giật đồ chơi."
+          },
+          {
+            "key": "B",
+            "text": "Xin phép chơi cùng bạn."
+          },
+          {
+            "key": "C",
+            "text": "Đẩy Minh ra."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 4,
+          "animalType": "duck"
+        }
+      },
+      {
+        "orderIndex": 13,
+        "promptText": "Con sẽ làm gì khi thấy một bạn đang đứng nhìn các bạn và con chơi ?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Mời bạn cùng chơi."
+          },
+          {
+            "key": "B",
+            "text": "Không quan tâm."
+          },
+          {
+            "key": "C",
+            "text": "Đuổi bạn đi."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 5,
+          "animalType": "duck"
+        }
+      },
+      {
+        "orderIndex": 14,
+        "promptText": "Các bạn đang xếp hàng chơi cầu trượt. Con cũng rất muốn chơi vậy con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chen lên trước."
+          },
+          {
+            "key": "B",
+            "text": "Đẩy bạn ra."
+          },
+          {
+            "key": "C",
+            "text": "Chờ đến lượt mình."
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 5,
+          "animalType": "duck"
+        }
+      },
+      {
+        "orderIndex": 15,
+        "promptText": "Trẻ em có được tham gia các hoạt động ca hát, múa và biểu diễn văn nghệ không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Dạ có được tham gia"
+          },
+          {
+            "key": "B",
+            "text": "Chỉ người lớn mới được tham gia."
+          },
+          {
+            "key": "C",
+            "text": "Chỉ những bạn hát hay mới được tham gia."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 5,
+          "animalType": "duck"
+        }
+      },
+      {
+        "orderIndex": 16,
+        "promptText": "Con thấy đồ chơi bị vỡ và có cạnh sắc. Con sẽ làm thế nào?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Tiếp tục chơi."
+          },
+          {
+            "key": "B",
+            "text": "Báo cô giáo."
+          },
+          {
+            "key": "C",
+            "text": "Đưa cho bạn chơi."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 6,
+          "animalType": "duck"
+        }
+      },
+      {
+        "orderIndex": 17,
+        "promptText": "Bạn đi lại khó khăn nhưng rất muốn chơi cùng con thì con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Mời bạn cùng chơi theo cách phù hợp."
+          },
+          {
+            "key": "B",
+            "text": "Không cho bạn chơi."
+          },
+          {
+            "key": "C",
+            "text": "Bỏ đi chỗ khác."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 6,
+          "animalType": "duck"
+        }
+      },
+      {
+        "orderIndex": 18,
+        "promptText": "Con thích chơi đọc sách tranh, còn bạn thích chơi bán hàng. Con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bắt bạn đọc sách."
+          },
+          {
+            "key": "B",
+            "text": "Không cho bạn chơi."
+          },
+          {
+            "key": "C",
+            "text": "Mỗi bạn chọn trò chơi mình thích."
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 6,
+          "animalType": "duck"
+        }
+      },
+      {
+        "orderIndex": 19,
+        "promptText": "Bạn không đồng ý với cách chơi của con. Con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Lắng nghe ý kiến của bạn."
+          },
+          {
+            "key": "B",
+            "text": "Giận và bỏ đi."
+          },
+          {
+            "key": "C",
+            "text": "Không cho bạn chơi nữa."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 7,
+          "animalType": "ostrich"
+        }
+      },
+      {
+        "orderIndex": 20,
+        "promptText": "Trong giờ chơi, con muốn chơi ngoài sân nhưng trời đang mưa rất to thì con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Vẫn ra sân chơi dưới mưa."
+          },
+          {
+            "key": "B",
+            "text": "Chờ cô giáo hướng dẫn lựa chọn trò chơi phù hợp ở nơi an toàn."
+          },
+          {
+            "key": "C",
+            "text": "Tự ý chạy ra sân."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 7,
+          "animalType": "ostrich"
+        }
+      },
+      {
+        "orderIndex": 21,
+        "promptText": "Các bạn không cho An chơi vì An chơi chậm lắm, khi thấy vậy con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Mời An cùng chơi."
+          },
+          {
+            "key": "B",
+            "text": "Bảo An đứng xem."
+          },
+          {
+            "key": "C",
+            "text": "Không cho An tham gia."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 7,
+          "animalType": "ostrich"
+        }
+      },
+      {
+        "orderIndex": 22,
+        "promptText": "Con sẽ làm gì khi thấy bạn Nam rất thích chơi nấu ăn nhưng lại bị các bạn trong lớp cười vì Nam là con trai ?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bạn trai không được chơi nấu ăn."
+          },
+          {
+            "key": "B",
+            "text": "Bạn trai và bạn gái đều được chọn trò chơi mình thích."
+          },
+          {
+            "key": "C",
+            "text": "Nam phải đổi trò chơi."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 8,
+          "animalType": "ostrich"
+        }
+      },
+      {
+        "orderIndex": 23,
+        "promptText": "Chỉ có một chiếc ô tô những ai cũng muốn chơi, vậy thì con sẽ làm gì ?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Giành lấy để chơi trước."
+          },
+          {
+            "key": "B",
+            "text": "Không cho ai chơi."
+          },
+          {
+            "key": "C",
+            "text": "Chơi lần lượt."
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 8,
+          "animalType": "ostrich"
+        }
+      },
+      {
+        "orderIndex": 24,
+        "promptText": "Khi thấy một cái cây cao thật cao, ai cũng rủ con hãy cùng leo lên cây chơi, con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đồng ý trèo cùng bạn."
+          },
+          {
+            "key": "B",
+            "text": "Từ chối và chọn trò chơi an toàn."
+          },
+          {
+            "key": "C",
+            "text": "Rủ thêm bạn trèo cây."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 8,
+          "animalType": "ostrich"
+        }
+      },
+      {
+        "orderIndex": 25,
+        "promptText": "Con sẽ làm gì khi thấy bạn mới tới nhưng không biết chơi như thế nào ?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Hướng dẫn và chơi cùng bạn."
+          },
+          {
+            "key": "B",
+            "text": "Chê bạn không biết chơi."
+          },
+          {
+            "key": "C",
+            "text": "Không cho bạn tham gia."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 9,
+          "animalType": "ostrich"
+        }
+      },
+      {
+        "orderIndex": 26,
+        "promptText": "Cả lớp chỉ được chơi một trò chơi mà không được lựa chọn. Con nghĩ phải làm thế nào?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Các bạn không cần có ý kiến."
+          },
+          {
+            "key": "B",
+            "text": "Các bạn có thể đề xuất trò chơi mình yêu thích với cô."
+          },
+          {
+            "key": "C",
+            "text": "Chỉ cô mới được chơi."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 9,
+          "animalType": "ostrich"
+        }
+      },
+      {
+        "orderIndex": 27,
+        "promptText": "Sau khi tham gia nhiều hoạt động vui chơi, con cảm thấy mệt và muốn nghỉ ngơi. Con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Cố gắng chơi tiếp dù đã mệt."
+          },
+          {
+            "key": "B",
+            "text": "Nói với cô giáo để được nghỉ ngơi."
+          },
+          {
+            "key": "C",
+            "text": "Không được nghỉ vì các bạn vẫn đang chơi."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 9,
+          "animalType": "ostrich"
+        }
+      },
+      {
+        "orderIndex": 28,
+        "promptText": "Một bạn nói: “Chỉ bạn học giỏi mới được chơi!”. Con đồng ý không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đồng ý."
+          },
+          {
+            "key": "B",
+            "text": "Không đồng ý, tất cả trẻ em đều có quyền vui chơi."
+          },
+          {
+            "key": "C",
+            "text": "Chỉ bạn giỏi mới được chọn đồ chơi."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 10,
+          "animalType": "ostrich"
+        }
+      },
+      {
+        "orderIndex": 29,
+        "promptText": "Sau giờ học, con muốn được tham gia hoạt động vui chơi cùng các bạn. Con nghĩ điều đó có phù hợp không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Không được vì trẻ chỉ cần học tập."
+          },
+          {
+            "key": "B",
+            "text": "Dạ được vì trẻ em có quyền được vui chơi và giải trí."
+          },
+          {
+            "key": "C",
+            "text": "Chỉ một số bạn mới được vui chơi."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 10,
+          "animalType": "ostrich"
+        }
+      },
+      {
+        "orderIndex": 30,
+        "promptText": "Cách tổ chức trò chơi khi mỗi bạn trong lớp đều muốn chơi một trò khác nhau ?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chỉ cho chơi một trò."
+          },
+          {
+            "key": "B",
+            "text": "Tổ chức nhiều trò chơi phù hợp để các bạn lựa chọn."
+          },
+          {
+            "key": "C",
+            "text": "Chỉ cho một số bạn được chơi."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "EXPLICIT_IN_DOCX",
+        "metadata": {
+          "level": 10,
+          "animalType": "ostrich"
+        }
+      }
+    ]
+  },
+  {
+    "packKey": "pack_care_garden_v1",
+    "gameKey": "care_garden",
+    "title": "Vườn chăm sóc — Quyền được chăm sóc",
+    "topic": "Quyền được chăm sóc",
+    "ageGroup": "4-8",
+    "questions": [
+      {
+        "orderIndex": 1,
+        "promptText": "Khi bị ốm hoặc sốt, bé có quyền được ai chăm sóc và đưa đi khám bệnh?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bố mẹ và bác sĩ"
+          },
+          {
+            "key": "B",
+            "text": "Bạn cùng lớp"
+          },
+          {
+            "key": "C",
+            "text": "Chú bảo vệ"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 1
+        }
+      },
+      {
+        "orderIndex": 2,
+        "promptText": "Bữa ăn hằng ngày của bé cần có gì để cơ thể khỏe mạnh và mau lớn?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chỉ ăn bánh kẹo và uống nước ngọt"
+          },
+          {
+            "key": "B",
+            "text": "Đầy đủ các nhóm chất dinh dưỡng (cơm, thịt, cá, rau, quả)"
+          },
+          {
+            "key": "C",
+            "text": "Chỉ ăn mỗi cơm trắng"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 1
+        }
+      },
+      {
+        "orderIndex": 3,
+        "promptText": "Để giữ đôi tay luôn sạch sẽ, phòng tránh vi khuẩn, bé cần rửa tay bằng gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chỉ rửa bằng nước lã thật nhanh"
+          },
+          {
+            "key": "B",
+            "text": "Lau tay vào quần áo"
+          },
+          {
+            "key": "C",
+            "text": "Rửa tay với xà phòng và nước sạch"
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 1
+        }
+      },
+      {
+        "orderIndex": 4,
+        "promptText": "Khi trời trở lạnh, bố mẹ mặc thêm áo ấm cho bé là đang thực hiện quyền gì của trẻ em?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Quyền được vui chơi"
+          },
+          {
+            "key": "B",
+            "text": "Quyền được chăm sóc, bảo vệ sức khỏe"
+          },
+          {
+            "key": "C",
+            "text": "Quyền được đi du lịch"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 1
+        }
+      },
+      {
+        "orderIndex": 5,
+        "promptText": "Hành động nào sau đây thể hiện sự yêu thương, quan tâm dành cho bé?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Quát mắng khi bé làm đổ nước"
+          },
+          {
+            "key": "B",
+            "text": "Bỏ mặc bé ngồi khóc một mình"
+          },
+          {
+            "key": "C",
+            "text": "Ôm ấp, vỗ về và hỏi thăm khi bé buồn"
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 1
+        }
+      },
+      {
+        "orderIndex": 6,
+        "promptText": "Mỗi ngày, bé cần đánh răng ít nhất mấy lần để bảo vệ răng miệng?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Không cần đánh răng"
+          },
+          {
+            "key": "B",
+            "text": "2 lần (buổi sáng khi ngủ dậy và buổi tối trước khi đi ngủ)"
+          },
+          {
+            "key": "C",
+            "text": "1 lần vào buổi trưa"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 1
+        }
+      },
+      {
+        "orderIndex": 7,
+        "promptText": "Nước uống tốt nhất giúp cơ thể bé luôn khỏe mạnh mỗi ngày là loại nước nào?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Nước lọc đun sôi để nguội"
+          },
+          {
+            "key": "B",
+            "text": "Nước ngọt có ga"
+          },
+          {
+            "key": "C",
+            "text": "Cà phê"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 1
+        }
+      },
+      {
+        "orderIndex": 8,
+        "promptText": "Khi ở trường mầm non, ai là người trực tiếp chăm sóc bữa ăn, giấc ngủ cho bé?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Cô lao công"
+          },
+          {
+            "key": "B",
+            "text": "Cô giáo mầm non"
+          },
+          {
+            "key": "C",
+            "text": "Chú lái xe"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 1
+        }
+      },
+      {
+        "orderIndex": 9,
+        "promptText": "Việc đưa trẻ đi tiêm vắc-xin phòng bệnh định kỳ giúp ích gì cho bé?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Giúp cơ thể chống lại các bệnh truyền nhiễm nguy hiểm"
+          },
+          {
+            "key": "B",
+            "text": "Giúp bé học hát hay hơn"
+          },
+          {
+            "key": "C",
+            "text": "Giúp bé chạy nhanh hơn"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 1
+        }
+      },
+      {
+        "orderIndex": 10,
+        "promptText": "Ngôi nhà của bé cần như thế nào để đảm bảo vệ sinh và sức khỏe?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bừa bộn đồ chơi khắp sàn"
+          },
+          {
+            "key": "B",
+            "text": "Đóng kín cửa, tối tăm"
+          },
+          {
+            "key": "C",
+            "text": "Sạch sẽ, gọn gàng và thoáng mát"
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 1
+        }
+      },
+      {
+        "orderIndex": 11,
+        "promptText": "Vì sao bé không nên ăn quá nhiều bánh kẹo ngọt trước giờ ăn cơm?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Vì bánh kẹo không ngon"
+          },
+          {
+            "key": "B",
+            "text": "Vì sẽ gây sâu răng, ngang bụng và làm bé chán ăn bữa chính"
+          },
+          {
+            "key": "C",
+            "text": "Vì ăn kẹo sẽ làm bé buồn ngủ"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 2
+        }
+      },
+      {
+        "orderIndex": 12,
+        "promptText": "Hành vi nào dưới đây là chưa tôn trọng quyền được chăm sóc sức khỏe của trẻ?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Nhắc nhở bé đi ngủ đúng giờ"
+          },
+          {
+            "key": "B",
+            "text": "Bắt bé làm việc nặng nhọc quá sức, không cho nghỉ ngơi"
+          },
+          {
+            "key": "C",
+            "text": "Nấu những món ăn ngon, bổ dưỡng cho bé"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 2
+        }
+      },
+      {
+        "orderIndex": 13,
+        "promptText": "Tại sao trước khi ăn cơm và sau khi đi vệ sinh bé bắt buộc phải rửa tay?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Để loại bỏ vi khuẩn, giun sán không xâm nhập vào bụng gây đau bụng"
+          },
+          {
+            "key": "B",
+            "text": "Để tay có mùi thơm hơn"
+          },
+          {
+            "key": "C",
+            "text": "Để làm ướt tay cho mát"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 2
+        }
+      },
+      {
+        "orderIndex": 14,
+        "promptText": "Khi thấy bạn nhỏ hàng xóm bị ốm mà không có ai ở nhà chăm sóc, điều gì đang xảy ra với bạn ấy?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bạn ấy đang được tự do vui chơi"
+          },
+          {
+            "key": "B",
+            "text": "Bạn ấy đang thiếu sự quan tâm, chăm sóc từ người lớn"
+          },
+          {
+            "key": "C",
+            "text": "Bạn ấy rất dũng cảm"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 2
+        }
+      },
+      {
+        "orderIndex": 15,
+        "promptText": "Tại sao trẻ em cần được ngủ trưa đầy đủ ở trường mầm non?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Vì cô giáo muốn được nghỉ ngơi"
+          },
+          {
+            "key": "B",
+            "text": "Vì buổi trưa trời rất nắng"
+          },
+          {
+            "key": "C",
+            "text": "Để cơ thể và trí não được nghỉ ngơi, phục hồi năng lượng cho buổi chiều"
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 2
+        }
+      },
+      {
+        "orderIndex": 16,
+        "promptText": "Nếu bé chỉ thích ăn thịt, cá mà nhất quyết không chịu ăn rau xanh thì điều gì sẽ xảy ra?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Cơ thể thiếu vitamin, chất xơ và dễ bị táo bón"
+          },
+          {
+            "key": "B",
+            "text": "Cơ thể sẽ cao lớn nhanh hơn"
+          },
+          {
+            "key": "C",
+            "text": "Bé sẽ thông minh hơn"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 2
+        }
+      },
+      {
+        "orderIndex": 17,
+        "promptText": "Việc bố mẹ lắng nghe bé kể chuyện ở lớp mỗi tối thể hiện điều gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bố mẹ đang kiểm tra bài của bé"
+          },
+          {
+            "key": "B",
+            "text": "Bố mẹ yêu thương, quan tâm đến cảm xúc và tinh thần của bé"
+          },
+          {
+            "key": "C",
+            "text": "Bố mẹ không có việc gì làm"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 2
+        }
+      },
+      {
+        "orderIndex": 18,
+        "promptText": "Hành động nào của người lớn giúp bảo vệ an toàn và sức khỏe cho bé khi ra nắng?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Cho bé chạy đầu trần dưới trời nắng gắt"
+          },
+          {
+            "key": "B",
+            "text": "Bắt bé mặc áo len dày"
+          },
+          {
+            "key": "C",
+            "text": "Đội mũ rộng vành và cho bé uống đủ nước"
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 2
+        }
+      },
+      {
+        "orderIndex": 19,
+        "promptText": "Vì sao chúng ta không nên dùng chung bàn chải đánh răng hay khăn mặt với người khác?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Để tránh lây truyền các bệnh về răng miệng, mắt và da"
+          },
+          {
+            "key": "B",
+            "text": "Vì sợ làm hỏng đồ của người khác"
+          },
+          {
+            "key": "C",
+            "text": "Vì khăn mặt của người khác không đẹp"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 2
+        }
+      },
+      {
+        "orderIndex": 20,
+        "promptText": "Khi bé bị ngã trầy xước đầu gối, việc người lớn rửa vết thương và băng bó cho bé có ý nghĩa gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Làm cho đầu gối đẹp hơn"
+          },
+          {
+            "key": "B",
+            "text": "Giúp vết thương sạch khuẩn, mau lành và giảm đau cho bé"
+          },
+          {
+            "key": "C",
+            "text": "Để bé không chạy nhảy nữa"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 2
+        }
+      },
+      {
+        "orderIndex": 21,
+        "promptText": "Đang giờ chơi ở lớp, bé cảm thấy chóng mặt, người nóng ran và mệt mỏi. Bé nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Cố gắng chạy nhảy tiếp cùng các bạn"
+          },
+          {
+            "key": "B",
+            "text": "Nằm gục xuống bàn và im lặng không nói với ai"
+          },
+          {
+            "key": "C",
+            "text": "Báo ngay cho cô giáo biết để cô kiểm tra và chăm sóc"
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 3
+        }
+      },
+      {
+        "orderIndex": 22,
+        "promptText": "Hôm nay thực đơn ở lớp có món canh rau cải mà bé không thích ăn lắm. Bé sẽ ứng xử như thế nào?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đổ bát canh đi để cô không biết"
+          },
+          {
+            "key": "B",
+            "text": "Cố gắng ăn một ít để cơ thể có đủ chất xơ và vitamin"
+          },
+          {
+            "key": "C",
+            "text": "Khóc lóc và không ăn bất cứ món gì khác"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 3
+        }
+      },
+      {
+        "orderIndex": 23,
+        "promptText": "Khi đi siêu thị cùng mẹ, bé thấy một hộp sữa đã hết hạn sử dụng trên kệ. Bé nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Không lấy hộp sữa đó và báo cho mẹ hoặc nhân viên siêu thị biết"
+          },
+          {
+            "key": "B",
+            "text": "Cứ lấy uống thử xem có ngon không"
+          },
+          {
+            "key": "C",
+            "text": "Giấu hộp sữa đó đi"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 3
+        }
+      },
+      {
+        "orderIndex": 24,
+        "promptText": "Buổi tối trời lạnh, em bé của bạn đạp tung chăn ra khi đang ngủ. Là anh/chị lớn trong nhà, bé sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Kệ em vì em tự làm thì tự chịu"
+          },
+          {
+            "key": "B",
+            "text": "Nhẹ nhàng đắp lại chăn cho em để em không bị cảm lạnh"
+          },
+          {
+            "key": "C",
+            "text": "Lấy luôn chiếc chăn của em đắp cho mình"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 3
+        }
+      },
+      {
+        "orderIndex": 25,
+        "promptText": "Khi bạn cùng bàn bị ho và hắt hơi liên tục nhưng quên không che miệng, bé sẽ nhắc bạn như thế nào cho lịch sự?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Quát lên: \"Cậu bẩn quá, tránh xa tớ ra!\""
+          },
+          {
+            "key": "B",
+            "text": "Cười nhạo bạn trước cả lớp"
+          },
+          {
+            "key": "C",
+            "text": "Nhẹ nhàng nhắc bạn dùng khăn giấy hoặc khuỷu tay che miệng lại"
+          }
+        ],
+        "correctKey": "C",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 3
+        }
+      },
+      {
+        "orderIndex": 26,
+        "promptText": "Đi học về, bé thấy quần áo của mình lấm lem bùn đất và mồ hôi. Bé cần làm gì để giữ vệ sinh cá nhân?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Tự giác cởi đồ bẩn bỏ vào giỏ và đi tắm rửa, thay quần áo sạch"
+          },
+          {
+            "key": "B",
+            "text": "Cứ mặc nguyên bộ đồ bẩn đó leo lên giường nằm"
+          },
+          {
+            "key": "C",
+            "text": "Lấy khăn lau qua loa rồi đi chơi tiếp"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 3
+        }
+      },
+      {
+        "orderIndex": 27,
+        "promptText": "Bố mẹ đi làm về rất mệt nên quên chưa pha sữa cho bé uống trước khi đi ngủ. Bé nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Giận dỗi, la hét ầm ĩ đòi bố mẹ phục vụ"
+          },
+          {
+            "key": "B",
+            "text": "Lễ phép nhắc bố mẹ hoặc nhờ bố mẹ hướng dẫn cách tự pha sữa"
+          },
+          {
+            "key": "C",
+            "text": "Nhịn uống sữa và đi ngủ với cái bụng đói"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 3
+        }
+      },
+      {
+        "orderIndex": 28,
+        "promptText": "Trong giờ ăn trưa, bạn bên cạnh vô tình làm rơi thìa xuống đất. Để đảm bảo vệ sinh cho bạn, bé sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Nhặt chiếc thìa dưới đất lên bảo bạn dùng tiếp"
+          },
+          {
+            "key": "B",
+            "text": "Khuyên bạn không dùng thìa đó nữa và xin cô giáo đổi chiếc thìa sạch khác"
+          },
+          {
+            "key": "C",
+            "text": "Lấy thìa của mình đưa cho bạn dùng chung"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 3
+        }
+      },
+      {
+        "orderIndex": 29,
+        "promptText": "Khi được bố mẹ đưa đi khám răng định kỳ nhưng bé hơi sợ bác sĩ, bé nên ứng xử ra sao?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Khóc thét lên, giãy giụa và chạy trốn ra ngoài"
+          },
+          {
+            "key": "B",
+            "text": "Hít thở sâu, nắm tay bố mẹ và hợp tác mở miệng để bác sĩ kiểm tra"
+          },
+          {
+            "key": "C",
+            "text": "Cắn chặt răng không cho bác sĩ khám"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 3
+        }
+      },
+      {
+        "orderIndex": 30,
+        "promptText": "Cuối tuần, thấy mẹ bị cảm cúm và đang nằm nghỉ trên giường, bé có thể làm gì để thể hiện sự quan tâm, yêu thương mẹ?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Giữ trật tự, lấy nước ấm cho mẹ uống và đắp khăn lên trán cho mẹ"
+          },
+          {
+            "key": "B",
+            "text": "Bật tivi thật to và nhảy múa ồn ào bên cạnh mẹ"
+          },
+          {
+            "key": "C",
+            "text": "Đòi mẹ phải dậy nấu món ngon cho mình ăn ngay lập tức"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "stage": 3
+        }
+      }
+    ]
+  }
+]
