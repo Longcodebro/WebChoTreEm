@@ -376,7 +376,7 @@ export function SafeGardenScene({
                           : 'text-[var(--text-muted)]'
                     }`}
                   />
-                  <span className="text-[11px] font-bold leading-tight text-[var(--text-secondary)] line-clamp-1">
+                  <span className="text-[11px] font-bold leading-tight text-[var(--text-secondary)] line-clamp-2">
                     {name}
                   </span>
                 </button>
