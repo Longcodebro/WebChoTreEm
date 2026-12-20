@@ -1,0 +1,27 @@
+name: Keep Render API Alive
+
+on:
+  schedule:
+    # Render Free tự sleep sau 15 phút không có traffic; ping mỗi 12 phút để giữ ấm
+    - cron: '*/12 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Ping Render /health/ping
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send HTTP GET keep-alive request
+        env:
+          PING_URL: ${{ vars.RENDER_PING_URL }}
+        run: |
+          if [ -z "$PING_URL" ]; then
+            echo "::notice::Chưa cấu hình GitHub Variable RENDER_PING_URL (ví dụ: https://webchotreem-api.onrender.com/health/ping). Bỏ qua lần ping này."
+            exit 0
+          fi
+          echo "Pinging $PING_URL"
+          curl -fsS --retry 2 --retry-delay 5 --max-time 30 "$PING_URL"
+          echo ""
