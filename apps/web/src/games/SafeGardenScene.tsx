@@ -23,9 +23,27 @@ import { audioManager } from '../core/audio-manager';
 import type { GameSceneProps } from '../engine/game-types';
 
 const ZONE_META = [
-  { id: 0, label: 'Sân trường', Icon: Trees, tint: 'bg-sky-50/0' },
-  { id: 1, label: 'Công viên', Icon: Store, tint: 'bg-amber-200/15' },
-  { id: 2, label: 'Khu phố', Icon: Home, tint: 'bg-emerald-900/10' },
+  {
+    id: 0,
+    label: 'Sân trường',
+    Icon: Trees,
+    tint: 'bg-sky-50/0',
+    bg: '/assets/games/safe-garden-san-truong.webp',
+  },
+  {
+    id: 1,
+    label: 'Công viên',
+    Icon: Store,
+    tint: 'bg-emerald-50/0',
+    bg: '/assets/games/safe-garden-cong-vien.webp',
+  },
+  {
+    id: 2,
+    label: 'Khu phố',
+    Icon: Home,
+    tint: 'bg-amber-50/0',
+    bg: '/assets/games/safe-garden-khu-pho.webp',
+  },
 ];
 
 const SAFETY_ITEMS_BASE = [
@@ -255,9 +273,9 @@ export function SafeGardenScene({
         {/* Cột trái 9/12: Bầu trời Bong bóng với vùng chạm đứng yên cho trẻ 3–6 tuổi */}
         <section
           aria-label="Sân khấu Bong bóng kỳ diệu"
-          className="lg:col-span-9 relative overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] min-h-[400px] sm:min-h-[480px] flex flex-col justify-between p-4 sm:p-5 shadow-sm"
+          className="lg:col-span-9 relative overflow-hidden rounded-3xl border-2 border-[var(--border-subtle)] min-h-[400px] sm:min-h-[480px] flex flex-col justify-between p-4 sm:p-5 shadow-sm transition-all duration-500"
           style={{
-            backgroundImage: 'url(/assets/games/game1-safe-garden-bg.webp)',
+            backgroundImage: `url(${zone.bg})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center bottom',
           }}

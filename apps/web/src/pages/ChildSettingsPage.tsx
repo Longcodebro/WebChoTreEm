@@ -148,8 +148,9 @@ export function ChildSettingsPage() {
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]">
               <Sun className="h-5 w-5" />
             </span>
-            <span className="text-base sm:text-xl font-extrabold text-[var(--primary)] truncate">
-              Vườn Quyền Của Bé
+            <span className="text-sm sm:text-xl font-extrabold text-[var(--primary)] truncate">
+              <span className="sm:hidden">Vườn Quyền</span>
+              <span className="hidden sm:inline">Vườn Quyền Của Bé</span>
             </span>
           </button>
 
@@ -157,9 +158,11 @@ export function ChildSettingsPage() {
             <button
               type="button"
               onClick={() => navigate('/play/journey')}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-4 py-1.5 text-xs sm:text-sm font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-amber)]"
+              aria-label="Nhật kí hành trình"
+              title="Nhật kí hành trình"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-extrabold text-[var(--text-primary)] hover:border-[var(--accent-amber)] whitespace-nowrap"
             >
-              <BookOpen className="h-4 w-4 text-[var(--accent-amber)]" />
+              <BookOpen className="h-4 w-4 text-[var(--accent-amber)] shrink-0" />
               <span className="hidden sm:inline">Nhật kí hành trình</span>
             </button>
 
@@ -263,11 +266,13 @@ export function ChildSettingsPage() {
 
             {/* 2. Giọng đọc Nữ / Nam & Tốc độ đọc */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2 border-t border-[var(--border-subtle)]">
-              <div className="space-y-3">
-                <label className="flex items-center gap-2 text-base font-extrabold text-[var(--text-primary)]">
-                  <Mic className="h-5 w-5 text-[var(--primary)]" />
-                  Giọng đọc câu hỏi & đáp án
-                </label>
+              <div className="flex flex-col justify-between gap-3">
+                <div className="flex items-center min-h-10">
+                  <label className="flex items-center gap-2 text-base font-extrabold text-[var(--text-primary)]">
+                    <Mic className="h-5 w-5 text-[var(--primary)] shrink-0" />
+                    Giọng đọc câu hỏi & đáp án
+                  </label>
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   {genderOptions.map((opt) => {
                     const active = settings.voiceGender === opt.key;
@@ -276,7 +281,7 @@ export function ChildSettingsPage() {
                         key={opt.key}
                         type="button"
                         onClick={() => updateSettingsLocal({ voiceGender: opt.key })}
-                        className={`min-h-16 rounded-2xl border-2 p-4 text-left transition-all ${
+                        className={`min-h-18 rounded-2xl border-2 p-3.5 text-left transition-all ${
                           active
                             ? 'border-[var(--primary)] bg-[var(--status-success-soft)]'
                             : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/45 hover:border-[var(--primary)]/50'
@@ -294,22 +299,22 @@ export function ChildSettingsPage() {
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-col justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 min-h-10">
                   <label className="flex items-center gap-2 text-base font-extrabold text-[var(--text-primary)]">
-                    <Volume2 className="h-5 w-5 text-[var(--primary)]" />
+                    <Volume2 className="h-5 w-5 text-[var(--primary)] shrink-0" />
                     Tốc độ giọng đọc
                   </label>
                   <button
                     type="button"
                     onClick={handleTestVoice}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 border-[var(--accent-amber)] bg-[var(--accent-amber-soft)]/50 px-3.5 text-xs font-extrabold text-[var(--text-primary)] hover:bg-[var(--accent-amber-soft)]"
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 border-[var(--accent-amber)] bg-[var(--accent-amber-soft)]/50 px-3.5 text-xs font-extrabold text-[var(--text-primary)] hover:bg-[var(--accent-amber-soft)] whitespace-nowrap shrink-0"
                   >
-                    <Volume2 className="h-4 w-4 text-[var(--accent-amber)]" />
+                    <Volume2 className="h-4 w-4 text-[var(--accent-amber)] shrink-0" />
                     Nghe thử giọng
                   </button>
                 </div>
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {rateOptions.map((opt) => {
                     const active = settings.speechRate === opt.key;
                     return (
@@ -317,7 +322,7 @@ export function ChildSettingsPage() {
                         key={opt.key}
                         type="button"
                         onClick={() => updateSettingsLocal({ speechRate: opt.key })}
-                        className={`min-h-16 rounded-2xl border-2 p-3 text-left transition-all ${
+                        className={`min-h-18 rounded-2xl border-2 p-3 text-left transition-all ${
                           active
                             ? 'border-[var(--primary)] bg-[var(--status-success-soft)]'
                             : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)]/45 hover:border-[var(--primary)]/50'
@@ -432,7 +437,7 @@ export function ChildSettingsPage() {
 
             <div>
               <span className="block text-sm font-bold mb-2">Hình đại diện con vật</span>
-              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
                 {CHILD_AVATARS.map((av) => {
                   const AvIcon = av.Icon;
                   const active = avatarKey === av.key;
@@ -496,7 +501,7 @@ export function ChildSettingsPage() {
             </p>
           </div>
 
-          <form onSubmit={handleChangePassword} className="space-y-4 max-w-xl">
+          <form onSubmit={handleChangePassword} className="space-y-4 max-w-3xl">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label htmlFor="pw-current" className="block text-xs font-bold mb-1">

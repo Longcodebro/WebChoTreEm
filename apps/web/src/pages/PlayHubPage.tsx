@@ -5,6 +5,7 @@ import {
   Clock,
   Heart,
   Lock,
+  LogOut,
   Play,
   RefreshCw,
   Settings,
@@ -19,6 +20,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiRequest } from '../core/api';
 import { audioManager } from '../core/audio-manager';
+import { useAuth } from '../core/auth-context';
 import { resolveChildAvatar } from '../core/child-avatars';
 import { getCardTitleSizeClass, useChildSettings } from '../core/child-settings-context';
 
@@ -64,6 +66,7 @@ const CHILD_GAMES_PER_PAGE = 6;
 
 export function PlayHubPage() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const { settings } = useChildSettings();
 
   const [hub, setHub] = useState<PlayHubResponse | null>(null);
@@ -102,16 +105,17 @@ export function PlayHubPage() {
             <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]">
               <Sun className="h-6 w-6" />
             </span>
-            <span className="text-base sm:text-xl font-extrabold text-[var(--primary)] truncate">
-              Vườn Quyền Của Bé
+            <span className="text-sm sm:text-xl font-extrabold text-[var(--primary)] truncate">
+              <span className="sm:hidden">Vườn Quyền</span>
+              <span className="hidden sm:inline">Vườn Quyền Của Bé</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {hub && (
               <span
                 title={hub.child.displayName}
-                className="hidden sm:inline-flex items-center gap-2 max-w-[200px] rounded-full bg-[var(--surface-subtle)] border border-[var(--border-subtle)] px-3.5 py-1.5 text-sm font-bold text-[var(--primary)]"
+                className="hidden md:inline-flex items-center gap-2 max-w-[200px] rounded-full bg-[var(--surface-subtle)] border border-[var(--border-subtle)] px-3.5 py-1.5 text-sm font-bold text-[var(--primary)]"
               >
                 <span
                   className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${childAvatar.bgClass} ${childAvatar.textClass}`}
@@ -125,7 +129,7 @@ export function PlayHubPage() {
             <button
               type="button"
               onClick={() => navigate('/play/journey')}
-              className="inline-flex min-h-12 items-center gap-1.5 sm:gap-2 rounded-full border-2 border-[var(--accent-amber)] bg-white px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-extrabold text-[var(--text-primary)] hover:bg-[var(--accent-amber-soft)]/40"
+              className="inline-flex min-h-12 items-center gap-1.5 sm:gap-2 rounded-full border-2 border-[var(--accent-amber)] bg-white px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-extrabold text-[var(--text-primary)] hover:bg-[var(--accent-amber-soft)]/40 whitespace-nowrap"
             >
               <BookOpen className="h-4 w-4 text-[var(--accent-amber)] shrink-0" />
               <span className="sm:hidden">Nhật kí</span>
@@ -137,10 +141,25 @@ export function PlayHubPage() {
               onClick={() => navigate('/play/settings')}
               aria-label="Cài đặt tài khoản"
               title="Cài đặt cỡ chữ, giọng đọc & hồ sơ"
-              className="inline-flex min-h-12 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-extrabold text-[var(--text-primary)] hover:border-[var(--primary)]"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-extrabold text-[var(--text-primary)] hover:border-[var(--primary)] whitespace-nowrap"
             >
               <Settings className="h-4 w-4 text-[var(--primary)] shrink-0" />
               <span className="hidden sm:inline">Cài đặt</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                audioManager.stopSpeech();
+                await logout();
+                navigate('/login', { replace: true });
+              }}
+              aria-label="Đăng xuất"
+              title="Đăng xuất"
+              className="inline-flex min-h-12 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--text-primary)] whitespace-nowrap"
+            >
+              <LogOut className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">Đăng xuất</span>
             </button>
           </div>
         </div>
@@ -150,7 +169,7 @@ export function PlayHubPage() {
         {/* Hero ấm áp gọn chữ, ưu tiên nút loa giọng nói + hình bạn nhỏ */}
         <section className="rounded-3xl bg-[var(--surface-hero)] border-2 border-[var(--border-subtle)] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="space-y-4 text-center sm:text-left min-w-0 flex-1">
-            <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight text-[var(--text-primary)] break-words">
+            <h1 className="text-2xl sm:text-4xl font-extrabold leading-tight text-[var(--text-primary)] break-anywhere">
               Chào {hub?.child.displayName ?? 'bé'}! Chọn vườn chơi nhé!
             </h1>
             <button
@@ -287,7 +306,7 @@ export function PlayHubPage() {
                             <div className="p-5 pb-3">
                               <h3
                                 title={garden.name}
-                                className={`${getCardTitleSizeClass(settings.fontSizeScale)} font-extrabold text-[var(--text-primary)] mb-3 text-center line-clamp-2 min-h-[3.5rem] break-words leading-snug`}
+                                className={`${getCardTitleSizeClass(settings.fontSizeScale)} font-extrabold text-[var(--text-primary)] mb-3 text-center line-clamp-2 min-h-[3.5rem] break-anywhere leading-snug`}
                               >
                                 {garden.name}
                               </h3>

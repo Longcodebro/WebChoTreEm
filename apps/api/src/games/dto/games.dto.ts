@@ -118,6 +118,11 @@ export class UpdateGameAssignmentDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
+  gameId?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
   packId?: string;
 
   @IsOptional()

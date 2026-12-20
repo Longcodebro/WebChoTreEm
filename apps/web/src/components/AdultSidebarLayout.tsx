@@ -73,17 +73,17 @@ export function AdultSidebarLayout({
             </button>
           </div>
 
-          {/* Danh sách chức năng gọn trên thanh bên trái */}
+          {/* Danh sách chức năng gọn trên thanh bên trái (tự xuống dòng trên Mobile, không tràn ngang) */}
           <nav
             aria-label="Chức năng quản lý"
-            className="flex lg:flex-col gap-1.5 overflow-x-auto pb-0.5 lg:pb-0"
+            className="flex flex-wrap lg:flex-nowrap lg:flex-col gap-1.5"
           >
             {navItems.map(({ id, label, Icon, active, onClick }) => (
               <button
                 key={id}
                 type="button"
                 onClick={onClick}
-                className={`shrink-0 flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 min-h-11 text-xs sm:text-sm font-extrabold transition-colors text-left ${
+                className={`shrink-0 flex items-center gap-2 rounded-xl px-3 py-2 lg:px-3.5 lg:py-2.5 min-h-10 lg:min-h-11 text-xs sm:text-sm font-extrabold transition-colors text-left ${
                   active
                     ? 'bg-[var(--surface-subtle)] text-[var(--primary)] border border-[var(--primary)]/20'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text-primary)]'
@@ -135,8 +135,8 @@ export function AdultSidebarLayout({
         </div>
       </aside>
 
-      {/* Vùng nội dung chính rộng rãi, cuộn độc lập mà không bao giờ làm mất thanh bên trái */}
-      <main className="flex-1 min-w-0 lg:pl-64">
+      {/* Vùng nội dung chính rộng rãi, bật @container để bảng/lưới co giãn theo bề rộng thực tế của vùng nội dung */}
+      <main className="flex-1 min-w-0 lg:pl-64 @container">
         <div className="p-4 sm:p-8 space-y-6">{children}</div>
       </main>
     </div>

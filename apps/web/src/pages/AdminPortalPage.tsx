@@ -17,6 +17,7 @@ import {
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { AdultSidebarLayout } from '../components/AdultSidebarLayout';
 import { PaginationBar } from '../components/PaginationBar';
+import { StyledSelect } from '../components/StyledSelect';
 import { apiRequest, UserRole } from '../core/api';
 import { CHILD_AVATARS } from '../core/child-avatars';
 
@@ -152,7 +153,6 @@ export function AdminPortalPage() {
             displayName: displayName || fullName,
             avatarKey: childAvatarKey,
             ageGroup: childAgeGroup,
-            pinType: 'NONE',
             ...(classId ? { classId } : {}),
           }),
         });
@@ -477,12 +477,15 @@ export function AdminPortalPage() {
                   <div className="space-y-2 min-w-0">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="inline-flex max-w-full truncate rounded-md bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--text-secondary)]">
+                        <span
+                          title={g.key}
+                          className="inline-block max-w-full truncate rounded-md bg-[var(--surface-muted)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--text-secondary)]"
+                        >
                           {g.key}
                         </span>
                         <h2
                           title={g.name}
-                          className="text-lg font-extrabold text-[var(--text-primary)] mt-1 line-clamp-2 break-words"
+                          className="text-lg font-extrabold text-[var(--text-primary)] mt-1 line-clamp-2 break-anywhere"
                         >
                           {g.name}
                         </h2>
@@ -499,7 +502,7 @@ export function AdminPortalPage() {
                     </div>
                     <p
                       title={g.subtitle}
-                      className="text-sm text-[var(--text-secondary)] line-clamp-2 break-words"
+                      className="text-sm text-[var(--text-secondary)] line-clamp-2 break-anywhere"
                     >
                       {g.subtitle}
                     </p>
@@ -595,14 +598,14 @@ export function AdminPortalPage() {
               </div>
 
               {teachers.length > 0 && (
-                <select
+                <StyledSelect
                   aria-label="Lọc lớp theo giáo viên"
                   value={classTeacherFilter}
                   onChange={(e) => {
                     setClassTeacherFilter(e.target.value);
                     setClassPage(1);
                   }}
-                  className="h-10 max-w-full sm:max-w-[220px] rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
+                  className="py-2 w-full sm:w-56 min-w-0 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
                 >
                   <option value="">Tất cả giáo viên ({teachers.length})</option>
                   {teachers.map((t) => (
@@ -610,7 +613,7 @@ export function AdminPortalPage() {
                       {t.fullName}
                     </option>
                   ))}
-                </select>
+                </StyledSelect>
               )}
             </div>
 
@@ -634,13 +637,13 @@ export function AdminPortalPage() {
                     >
                       <div className="space-y-2 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex items-start gap-2 min-w-0 flex-1">
                             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-subtle)] text-[var(--primary)]">
                               <GraduationCap className="h-4.5 w-4.5" />
                             </span>
                             <h2
                               title={cls.name}
-                              className="text-base font-extrabold text-[var(--text-primary)] truncate"
+                              className="text-base font-extrabold text-[var(--text-primary)] line-clamp-2 leading-snug min-w-0"
                             >
                               {cls.name}
                             </h2>
@@ -662,7 +665,7 @@ export function AdminPortalPage() {
 
                         <p
                           title={cls.teacher.fullName}
-                          className="text-xs font-semibold text-[var(--text-secondary)] truncate"
+                          className="text-xs font-semibold text-[var(--text-secondary)] line-clamp-2"
                         >
                           GV phụ trách:{' '}
                           <strong className="text-[var(--text-primary)]">
@@ -785,14 +788,14 @@ export function AdminPortalPage() {
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 {classes.length > 0 && (
-                  <select
+                  <StyledSelect
                     aria-label="Lọc tài khoản theo lớp"
                     value={userClassFilter}
                     onChange={(e) => {
                       setUserClassFilter(e.target.value);
                       setUserPage(1);
                     }}
-                    className="h-10 w-full sm:max-w-[200px] truncate rounded-full border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
+                    className="py-2 w-full sm:w-52 min-w-0 rounded-full border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
                   >
                     <option value="">Tất cả lớp ({classes.length})</option>
                     {classes.map((c) => (
@@ -800,7 +803,7 @@ export function AdminPortalPage() {
                         {c.name} ({c.joinCode})
                       </option>
                     ))}
-                  </select>
+                  </StyledSelect>
                 )}
 
                 <div className="relative sm:w-64">
@@ -844,7 +847,7 @@ export function AdminPortalPage() {
             ) : (
               <>
                 {/* Danh sách thẻ gọn trên điện thoại (không phải kéo bảng ngang) */}
-                <div className="divide-y divide-[var(--border-subtle)] md:hidden">
+                <div className="divide-y divide-[var(--border-subtle)] @4xl:hidden">
                   {pagedUsers.map((row) => (
                     <div key={row.id} className="p-4 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
@@ -869,7 +872,7 @@ export function AdminPortalPage() {
 
                       {row.childProfile && (
                         <div className="flex flex-wrap items-center gap-2">
-                          <select
+                          <StyledSelect
                             aria-label={`Đổi lớp cho ${row.fullName}`}
                             value={row.childProfile.classroom?.id ?? ''}
                             onChange={(e) => void handleAssignChildClass(row.id, e.target.value)}
@@ -883,7 +886,7 @@ export function AdminPortalPage() {
                                 {c.name}
                               </option>
                             ))}
-                          </select>
+                          </StyledSelect>
                           <span className="text-xs font-semibold text-[var(--text-secondary)]">
                             {row.childProfile.studentCode}
                           </span>
@@ -922,25 +925,32 @@ export function AdminPortalPage() {
                   ))}
                 </div>
 
-                {/* Bảng Desktop có cố định độ rộng cột chống tràn khi tên/email/liên kết dài */}
-                <div className="hidden md:block overflow-x-auto">
+                {/* Bảng Desktop dùng colgroup + table-fixed với cột cố định đủ rộng cho nút/badge, cột tên co giãn an toàn */}
+                <div className="hidden @4xl:block overflow-x-auto">
                   <table className="w-full text-left border-collapse table-fixed">
+                    <colgroup>
+                      <col />
+                      <col className="w-[104px]" />
+                      <col className="w-[225px]" />
+                      <col className="w-[155px]" />
+                      <col className="w-[172px]" />
+                    </colgroup>
                     <thead>
                       <tr className="bg-[var(--surface-muted)]/70 text-xs font-extrabold text-[var(--text-secondary)] border-b border-[var(--border-subtle)]">
-                        <th className="py-3.5 px-5 w-[28%]">Người dùng</th>
-                        <th className="py-3.5 px-3 w-[12%]">Vai trò</th>
-                        <th className="py-3.5 px-3 w-[22%]">Lớp / Mã HS</th>
-                        <th className="py-3.5 px-3 w-[22%]">Liên kết</th>
-                        <th className="py-3.5 px-5 w-[16%] text-right">Trạng thái</th>
+                        <th className="py-3.5 px-5">Người dùng</th>
+                        <th className="py-3.5 px-3 whitespace-nowrap">Vai trò</th>
+                        <th className="py-3.5 px-3 whitespace-nowrap">Lớp / Mã HS</th>
+                        <th className="py-3.5 px-3 whitespace-nowrap">Liên kết</th>
+                        <th className="py-3.5 px-5 whitespace-nowrap text-right">Trạng thái</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
                       {pagedUsers.map((row) => (
                         <tr key={row.id} className="hover:bg-[var(--bg-canvas)]/70">
-                          <td className="py-3.5 px-5">
+                          <td className="py-3.5 px-5 overflow-hidden">
                             <p
                               title={row.fullName}
-                              className="font-extrabold text-[var(--text-primary)] truncate"
+                              className="font-extrabold text-[var(--text-primary)] line-clamp-2 leading-snug"
                             >
                               {row.fullName}
                             </p>
@@ -959,14 +969,14 @@ export function AdminPortalPage() {
                           <td className="py-3.5 px-3 text-xs font-semibold text-[var(--text-primary)]">
                             {row.childProfile ? (
                               <div className="flex items-center gap-1.5 min-w-0">
-                                <select
+                                <StyledSelect
                                   aria-label={`Đổi lớp cho ${row.fullName}`}
                                   title={row.childProfile.classroom?.name ?? 'Chưa xếp lớp'}
                                   value={row.childProfile.classroom?.id ?? ''}
                                   onChange={(e) =>
                                     void handleAssignChildClass(row.id, e.target.value)
                                   }
-                                  className="min-w-0 flex-1 max-w-[140px] truncate rounded-lg border border-[var(--border-subtle)] bg-white px-2 py-1 text-xs font-bold text-[var(--text-primary)]"
+                                  className="min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-white px-2 py-1 text-xs font-bold text-[var(--text-primary)]"
                                 >
                                   <option value="" disabled>
                                     Chưa xếp lớp
@@ -976,7 +986,7 @@ export function AdminPortalPage() {
                                       {c.name}
                                     </option>
                                   ))}
-                                </select>
+                                </StyledSelect>
                                 <span className="text-[11px] text-[var(--text-secondary)] shrink-0">
                                   {row.childProfile.studentCode}
                                 </span>
@@ -985,11 +995,11 @@ export function AdminPortalPage() {
                               <span className="text-[var(--text-muted)]">—</span>
                             )}
                           </td>
-                          <td className="py-3.5 px-3 text-xs text-[var(--text-secondary)]">
+                          <td className="py-3.5 px-3 text-xs text-[var(--text-secondary)] overflow-hidden">
                             {renderLinkBadges(row)}
                           </td>
                           <td className="py-3.5 px-5 text-right">
-                            <div className="inline-flex items-center gap-2">
+                            <div className="inline-flex items-center justify-end gap-2">
                               <span
                                 className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold whitespace-nowrap ${
                                   row.isActive
@@ -999,7 +1009,7 @@ export function AdminPortalPage() {
                               >
                                 {row.isActive ? 'Hoạt động' : 'Tạm khóa'}
                               </span>
-                              {row.role !== 'ADMIN' && (
+                              {row.role !== 'ADMIN' ? (
                                 <button
                                   type="button"
                                   onClick={() => void handleToggleActive(row)}
@@ -1012,6 +1022,8 @@ export function AdminPortalPage() {
                                     <Unlock className="h-3.5 w-3.5" />
                                   )}
                                 </button>
+                              ) : (
+                                <span className="inline-block w-8 shrink-0" aria-hidden="true" />
                               )}
                             </div>
                           </td>
@@ -1152,21 +1164,21 @@ export function AdminPortalPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold mb-1">Nhóm tuổi</label>
-                      <select
+                      <StyledSelect
                         value={childAgeGroup}
                         onChange={(e) => setChildAgeGroup(e.target.value as '3-6' | '6-8')}
                         className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] px-3 text-sm bg-white"
                       >
                         <option value="3-6">3–6 tuổi (Mầm non)</option>
                         <option value="6-8">6–8 tuổi (Tiểu học)</option>
-                      </select>
+                      </StyledSelect>
                     </div>
                     <div>
                       <label className="block text-xs font-bold mb-1">Xếp vào lớp</label>
-                      <select
+                      <StyledSelect
                         value={classId}
                         onChange={(e) => setClassId(e.target.value)}
                         className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] px-3 text-sm bg-white"
@@ -1177,7 +1189,7 @@ export function AdminPortalPage() {
                             {c.name}
                           </option>
                         ))}
-                      </select>
+                      </StyledSelect>
                     </div>
                   </div>
                 </>
@@ -1246,7 +1258,7 @@ export function AdminPortalPage() {
                     </button>
                   </div>
                 ) : (
-                  <select
+                  <StyledSelect
                     required
                     value={classTeacherId}
                     onChange={(e) => setClassTeacherId(e.target.value)}
@@ -1257,7 +1269,7 @@ export function AdminPortalPage() {
                         {t.fullName} ({t.email})
                       </option>
                     ))}
-                  </select>
+                  </StyledSelect>
                 )}
               </div>
               <button
@@ -1326,7 +1338,7 @@ export function AdminPortalPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold mb-1">Kiểu tiến trình</label>
-                  <select
+                  <StyledSelect
                     value={gameProgressionInput}
                     onChange={(e) =>
                       setGameProgressionInput(
@@ -1338,11 +1350,11 @@ export function AdminPortalPage() {
                     <option value="LINEAR">Bong bóng / Tuyến tính</option>
                     <option value="LEVEL_GROUPS">Chia màn (Gắp trứng)</option>
                     <option value="THREE_STAGES">3 Chặng lớn lên</option>
-                  </select>
+                  </StyledSelect>
                 </div>
                 <div>
                   <label className="block text-xs font-bold mb-1">Biểu tượng</label>
-                  <select
+                  <StyledSelect
                     value={gameIconInput}
                     onChange={(e) => setGameIconInput(e.target.value)}
                     className="w-full min-h-11 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3 text-sm"
@@ -1351,7 +1363,7 @@ export function AdminPortalPage() {
                     <option value="kite">Cánh diều (Vui chơi)</option>
                     <option value="heart">Trái tim (Chăm sóc)</option>
                     <option value="sparkles">Ngôi sao (Khác)</option>
-                  </select>
+                  </StyledSelect>
                 </div>
               </div>
               <label className="inline-flex items-center gap-2 text-xs font-bold text-[var(--text-primary)] cursor-pointer">

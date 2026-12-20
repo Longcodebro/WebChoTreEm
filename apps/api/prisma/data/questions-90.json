@@ -8,45 +8,51 @@
     "questions": [
       {
         "orderIndex": 1,
-        "promptText": "Khi gặp người lạ, con có nên tự ý đi theo họ không?",
+        "promptText": "Khi đang chơi ở sân trường, con thấy một bạn vô tình bị ngã. Con nên làm gì?",
         "options": [
           {
             "key": "A",
-            "text": "Có"
+            "text": "Chạy đến hỏi thăm và báo cô giáo."
           },
           {
             "key": "B",
-            "text": "Không"
+            "text": "Cười bạn."
           },
           {
             "key": "C",
-            "text": "Con sẽ đi theo nếu họ cho quà"
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 2,
-        "promptText": "Ai là người có thể chăm sóc và bảo vệ con?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Bố mẹ, thầy cô"
-          },
-          {
-            "key": "B",
-            "text": "Người lạ"
-          },
-          {
-            "key": "C",
-            "text": "Người không quen biết"
+            "text": "Bỏ đi chơi tiếp."
           }
         ],
         "correctKey": "A",
         "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
+        "metadata": {
+          "zone": 0,
+          "zoneLabel": "Sân trường"
+        }
+      },
+      {
+        "orderIndex": 2,
+        "promptText": "Khi bạn bị ốm ở lớp, con nghĩ cô giáo nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Quan tâm, chăm sóc và thông báo cho gia đình"
+          },
+          {
+            "key": "B",
+            "text": "Bỏ mặc bạn"
+          },
+          {
+            "key": "C",
+            "text": "Bảo bạn tự về nhà"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 0,
+          "zoneLabel": "Sân trường"
+        }
       },
       {
         "orderIndex": 3,
@@ -67,7 +73,10 @@
         ],
         "correctKey": "A",
         "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
+        "metadata": {
+          "zone": 0,
+          "zoneLabel": "Sân trường"
+        }
       },
       {
         "orderIndex": 4,
@@ -88,157 +97,13 @@
         ],
         "correctKey": "B",
         "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
+        "metadata": {
+          "zone": 0,
+          "zoneLabel": "Sân trường"
+        }
       },
       {
         "orderIndex": 5,
-        "promptText": "Khi đi chơi ở nơi đông người, con có được bố mẹ hoặc người thân đưa đi không?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Có."
-          },
-          {
-            "key": "B",
-            "text": "Không."
-          },
-          {
-            "key": "C",
-            "text": "Chỉ khi con yêu cầu."
-          }
-        ],
-        "correctKey": "A",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 6,
-        "promptText": "Nếu người lạ tự ý nắm tay và muốn đưa con đi, con sẽ làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Đi theo người đó."
-          },
-          {
-            "key": "B",
-            "text": "Nói không, tìm đến người lớn đáng tin cậy để giúp đỡ."
-          },
-          {
-            "key": "C",
-            "text": "Im lặng và làm theo."
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 7,
-        "promptText": "Cơ thể của con có cần được tôn trọng và bảo vệ không?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Có"
-          },
-          {
-            "key": "B",
-            "text": "Không"
-          },
-          {
-            "key": "C",
-            "text": "Chỉ khi ở nhà"
-          }
-        ],
-        "correctKey": "A",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 8,
-        "promptText": "Khi cảm thấy sợ hãi hoặc không an toàn, con nên nói với ai?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Người lớn đáng tin cậy"
-          },
-          {
-            "key": "B",
-            "text": "Không nói với ai"
-          },
-          {
-            "key": "C",
-            "text": "Người lạ trên đường"
-          }
-        ],
-        "correctKey": "A",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 9,
-        "promptText": "Việc nào sau đây là hành vi bảo vệ trẻ em?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Chăm sóc khi trẻ bị ốm"
-          },
-          {
-            "key": "B",
-            "text": "Đánh mắng trẻ"
-          },
-          {
-            "key": "C",
-            "text": "Bỏ mặc trẻ khi gặp nguy hiểm"
-          }
-        ],
-        "correctKey": "A",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 10,
-        "promptText": "Trẻ em có quyền được bảo vệ khỏi những hành vi nào?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Bạo lực và xâm hại"
-          },
-          {
-            "key": "B",
-            "text": "Vui chơi"
-          },
-          {
-            "key": "C",
-            "text": "Học tập"
-          }
-        ],
-        "correctKey": "A",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 11,
-        "promptText": "Khi đang chơi ở sân trường, con thấy một bạn vô tình bị ngã. Con nên làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Chạy đến hỏi thăm và báo cô giáo."
-          },
-          {
-            "key": "B",
-            "text": "Cười bạn."
-          },
-          {
-            "key": "C",
-            "text": "Bỏ đi chơi tiếp."
-          }
-        ],
-        "correctKey": "A",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 12,
         "promptText": "Vì sao không nên đánh bạn khi bạn mắc lỗi?",
         "options": [
           {
@@ -256,73 +121,13 @@
         ],
         "correctKey": "A",
         "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
+        "metadata": {
+          "zone": 0,
+          "zoneLabel": "Sân trường"
+        }
       },
       {
-        "orderIndex": 13,
-        "promptText": "Khi có người lạ hỏi địa chỉ nhà, con nên làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Nói ngay địa chỉ"
-          },
-          {
-            "key": "B",
-            "text": "Không tự ý cung cấp và báo người lớn"
-          },
-          {
-            "key": "C",
-            "text": "Dẫn người đó về nhà"
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 14,
-        "promptText": "Khi bị người khác làm cho sợ hãi, con sẽ làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Im lặng và không nói với ai."
-          },
-          {
-            "key": "B",
-            "text": "Nói với bố mẹ, cô giáo hoặc người lớn đáng tin cậy."
-          },
-          {
-            "key": "C",
-            "text": "Làm theo mọi yêu cầu của người đó."
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 15,
-        "promptText": "Khi bạn bị ốm ở lớp, con nghĩ cô giáo nên làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Quan tâm, chăm sóc và thông báo cho gia đình"
-          },
-          {
-            "key": "B",
-            "text": "Bỏ mặc bạn"
-          },
-          {
-            "key": "C",
-            "text": "Bảo bạn tự về nhà"
-          }
-        ],
-        "correctKey": "A",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 16,
+        "orderIndex": 6,
         "promptText": "Khi có người tự ý lấy đồ của con mà chưa được con đồng ý, con nên làm gì?",
         "options": [
           {
@@ -340,73 +145,13 @@
         ],
         "correctKey": "B",
         "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
+        "metadata": {
+          "zone": 0,
+          "zoneLabel": "Sân trường"
+        }
       },
       {
-        "orderIndex": 17,
-        "promptText": "Khi bị lạc ở siêu thị, con có quyền được nhân viên bảo vệ hoặc người có trách nhiệm giúp đỡ tìm người thân không?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Có."
-          },
-          {
-            "key": "B",
-            "text": "Không."
-          },
-          {
-            "key": "C",
-            "text": "Chỉ khi con khóc."
-          }
-        ],
-        "correctKey": "A",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 18,
-        "promptText": "Vì sao không nên nhận quà và đi theo người lạ khi chưa được người thân đồng ý?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Vì có thể gặp nguy hiểm"
-          },
-          {
-            "key": "B",
-            "text": "Vì quà không đẹp"
-          },
-          {
-            "key": "C",
-            "text": "Vì người lạ không biết chơi"
-          }
-        ],
-        "correctKey": "A",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 19,
-        "promptText": "Nếu có người chụp ảnh con mà chưa được sự đồng ý của con và người chăm sóc, con nên làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Đồng ý ngay"
-          },
-          {
-            "key": "B",
-            "text": "Nói với người lớn đáng tin cậy"
-          },
-          {
-            "key": "C",
-            "text": "Tự đi theo người đó"
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 20,
+        "orderIndex": 7,
         "promptText": "Khi bị các bạn trêu chọc khiến con buồn và sợ hãi, con có tìm sự giúp đỡ không?",
         "options": [
           {
@@ -424,52 +169,13 @@
         ],
         "correctKey": "A",
         "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
+        "metadata": {
+          "zone": 0,
+          "zoneLabel": "Sân trường"
+        }
       },
       {
-        "orderIndex": 21,
-        "promptText": "Một người lạ nói rằng bố mẹ nhờ đến đón con. Con sẽ làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Đi theo ngay"
-          },
-          {
-            "key": "B",
-            "text": "Kiểm tra lại với cô giáo hoặc người thân đáng tin cậy"
-          },
-          {
-            "key": "C",
-            "text": "Tự đi về cùng người đó"
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 22,
-        "promptText": "Khi bị lạc ở công viên và không tìm thấy bố mẹ, con nên làm gì để được bảo vệ an toàn?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Đi theo một người lạ để nhờ đưa về."
-          },
-          {
-            "key": "B",
-            "text": "Ở lại nơi an toàn và nhờ nhân viên bảo vệ hoặc người có trách nhiệm giúp đỡ."
-          },
-          {
-            "key": "C",
-            "text": "Tự đi tìm đường về nhà."
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 23,
+        "orderIndex": 8,
         "promptText": "Một bạn nói rằng: “Bạn nhỏ thì phải chịu đựng khi bị người khác đánh”. Con sẽ trả lời thế nào?",
         "options": [
           {
@@ -487,94 +193,13 @@
         ],
         "correctKey": "B",
         "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
+        "metadata": {
+          "zone": 0,
+          "zoneLabel": "Sân trường"
+        }
       },
       {
-        "orderIndex": 24,
-        "promptText": "Nếu có người yêu cầu con giữ bí mật về việc làm con sợ hãi hoặc không thoải mái, con nên làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Giữ bí mật mãi mãi"
-          },
-          {
-            "key": "B",
-            "text": "Kể với người lớn"
-          },
-          {
-            "key": "C",
-            "text": "Không nói với ai"
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 25,
-        "promptText": "Nếu con bị người lớn quát mắng và đối xử không công bằng, con nên làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Chịu đựng và không nói"
-          },
-          {
-            "key": "B",
-            "text": "Tìm người lớn đáng tin cậy để chia sẻ và nhờ giúp đỡ"
-          },
-          {
-            "key": "C",
-            "text": "Bỏ nhà đi"
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 26,
-        "promptText": "Khi một người muốn xem hoặc chạm vào vùng riêng tư của con khiến con không thoải mái, con nên làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Im lặng vì đó là người lớn"
-          },
-          {
-            "key": "B",
-            "text": "Nói không, rời khỏi tình huống nếu có thể và kể ngay với người lớn đáng tin cậy"
-          },
-          {
-            "key": "C",
-            "text": "Làm theo yêu cầu"
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 27,
-        "promptText": "Nếu nhìn thấy một em nhỏ đang khóc và bị lạc, con nên làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Bỏ đi"
-          },
-          {
-            "key": "B",
-            "text": "Báo cho người lớn hoặc nhân viên bảo vệ gần đó"
-          },
-          {
-            "key": "C",
-            "text": "Tự đưa em đi tìm nhà"
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 28,
+        "orderIndex": 9,
         "promptText": "Nếu một bạn bị các bạn khác chê cười vì ngoại hình hoặc hoàn cảnh gia đình, con sẽ làm gì?",
         "options": [
           {
@@ -592,31 +217,13 @@
         ],
         "correctKey": "B",
         "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
+        "metadata": {
+          "zone": 0,
+          "zoneLabel": "Sân trường"
+        }
       },
       {
-        "orderIndex": 29,
-        "promptText": "Nếu có một người làm con cảm thấy sợ hãi và yêu cầu con không được kể với ai, con sẽ làm gì?",
-        "options": [
-          {
-            "key": "A",
-            "text": "Giữ bí mật và không nói với ai."
-          },
-          {
-            "key": "B",
-            "text": "Kể lại sự việc với bố mẹ hoặc người lớn đáng tin cậy."
-          },
-          {
-            "key": "C",
-            "text": "Giả vờ như không có chuyện gì xảy ra."
-          }
-        ],
-        "correctKey": "B",
-        "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
-      },
-      {
-        "orderIndex": 30,
+        "orderIndex": 10,
         "promptText": "Nếu một người bạn bị đối xử không công bằng vì có hoàn cảnh khó khăn, con sẽ làm gì?",
         "options": [
           {
@@ -634,7 +241,490 @@
         ],
         "correctKey": "C",
         "answerSource": "INFERRED_NEEDS_REVIEW",
-        "metadata": {}
+        "metadata": {
+          "zone": 0,
+          "zoneLabel": "Sân trường"
+        }
+      },
+      {
+        "orderIndex": 11,
+        "promptText": "Khi đi chơi ở nơi đông người, con có được bố mẹ hoặc người thân đưa đi không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Có."
+          },
+          {
+            "key": "B",
+            "text": "Không."
+          },
+          {
+            "key": "C",
+            "text": "Chỉ khi con yêu cầu."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 1,
+          "zoneLabel": "Công viên"
+        }
+      },
+      {
+        "orderIndex": 12,
+        "promptText": "Khi gặp người lạ, con có nên tự ý đi theo họ không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Có"
+          },
+          {
+            "key": "B",
+            "text": "Không"
+          },
+          {
+            "key": "C",
+            "text": "Con sẽ đi theo nếu họ cho quà"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 1,
+          "zoneLabel": "Công viên"
+        }
+      },
+      {
+        "orderIndex": 13,
+        "promptText": "Nếu người lạ tự ý nắm tay và muốn đưa con đi, con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đi theo người đó."
+          },
+          {
+            "key": "B",
+            "text": "Nói không, tìm đến người lớn đáng tin cậy để giúp đỡ."
+          },
+          {
+            "key": "C",
+            "text": "Im lặng và làm theo."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 1,
+          "zoneLabel": "Công viên"
+        }
+      },
+      {
+        "orderIndex": 14,
+        "promptText": "Vì sao không nên nhận quà và đi theo người lạ khi chưa được người thân đồng ý?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Vì có thể gặp nguy hiểm"
+          },
+          {
+            "key": "B",
+            "text": "Vì quà không đẹp"
+          },
+          {
+            "key": "C",
+            "text": "Vì người lạ không biết chơi"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 1,
+          "zoneLabel": "Công viên"
+        }
+      },
+      {
+        "orderIndex": 15,
+        "promptText": "Khi bị lạc ở siêu thị, con có quyền được nhân viên bảo vệ hoặc người có trách nhiệm giúp đỡ tìm người thân không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Có."
+          },
+          {
+            "key": "B",
+            "text": "Không."
+          },
+          {
+            "key": "C",
+            "text": "Chỉ khi con khóc."
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 1,
+          "zoneLabel": "Công viên"
+        }
+      },
+      {
+        "orderIndex": 16,
+        "promptText": "Khi bị lạc ở công viên và không tìm thấy bố mẹ, con nên làm gì để được bảo vệ an toàn?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đi theo một người lạ để nhờ đưa về."
+          },
+          {
+            "key": "B",
+            "text": "Ở lại nơi an toàn và nhờ nhân viên bảo vệ hoặc người có trách nhiệm giúp đỡ."
+          },
+          {
+            "key": "C",
+            "text": "Tự đi tìm đường về nhà."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 1,
+          "zoneLabel": "Công viên"
+        }
+      },
+      {
+        "orderIndex": 17,
+        "promptText": "Nếu nhìn thấy một em nhỏ đang khóc và bị lạc, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bỏ đi"
+          },
+          {
+            "key": "B",
+            "text": "Báo cho người lớn hoặc nhân viên bảo vệ gần đó"
+          },
+          {
+            "key": "C",
+            "text": "Tự đưa em đi tìm nhà"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 1,
+          "zoneLabel": "Công viên"
+        }
+      },
+      {
+        "orderIndex": 18,
+        "promptText": "Nếu có người chụp ảnh con mà chưa được sự đồng ý của con và người chăm sóc, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đồng ý ngay"
+          },
+          {
+            "key": "B",
+            "text": "Nói với người lớn đáng tin cậy"
+          },
+          {
+            "key": "C",
+            "text": "Tự đi theo người đó"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 1,
+          "zoneLabel": "Công viên"
+        }
+      },
+      {
+        "orderIndex": 19,
+        "promptText": "Khi cảm thấy sợ hãi hoặc không an toàn, con nên nói với ai?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Người lớn đáng tin cậy"
+          },
+          {
+            "key": "B",
+            "text": "Không nói với ai"
+          },
+          {
+            "key": "C",
+            "text": "Người lạ trên đường"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 1,
+          "zoneLabel": "Công viên"
+        }
+      },
+      {
+        "orderIndex": 20,
+        "promptText": "Khi bị người khác làm cho sợ hãi, con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Im lặng và không nói với ai."
+          },
+          {
+            "key": "B",
+            "text": "Nói với bố mẹ, cô giáo hoặc người lớn đáng tin cậy."
+          },
+          {
+            "key": "C",
+            "text": "Làm theo mọi yêu cầu của người đó."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 1,
+          "zoneLabel": "Công viên"
+        }
+      },
+      {
+        "orderIndex": 21,
+        "promptText": "Ai là người có thể chăm sóc và bảo vệ con?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bố mẹ, thầy cô"
+          },
+          {
+            "key": "B",
+            "text": "Người lạ"
+          },
+          {
+            "key": "C",
+            "text": "Người không quen biết"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 2,
+          "zoneLabel": "Khu phố"
+        }
+      },
+      {
+        "orderIndex": 22,
+        "promptText": "Cơ thể của con có cần được tôn trọng và bảo vệ không?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Có"
+          },
+          {
+            "key": "B",
+            "text": "Không"
+          },
+          {
+            "key": "C",
+            "text": "Chỉ khi ở nhà"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 2,
+          "zoneLabel": "Khu phố"
+        }
+      },
+      {
+        "orderIndex": 23,
+        "promptText": "Việc nào sau đây là hành vi bảo vệ trẻ em?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chăm sóc khi trẻ bị ốm"
+          },
+          {
+            "key": "B",
+            "text": "Đánh mắng trẻ"
+          },
+          {
+            "key": "C",
+            "text": "Bỏ mặc trẻ khi gặp nguy hiểm"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 2,
+          "zoneLabel": "Khu phố"
+        }
+      },
+      {
+        "orderIndex": 24,
+        "promptText": "Trẻ em có quyền được bảo vệ khỏi những hành vi nào?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Bạo lực và xâm hại"
+          },
+          {
+            "key": "B",
+            "text": "Vui chơi"
+          },
+          {
+            "key": "C",
+            "text": "Học tập"
+          }
+        ],
+        "correctKey": "A",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 2,
+          "zoneLabel": "Khu phố"
+        }
+      },
+      {
+        "orderIndex": 25,
+        "promptText": "Khi có người lạ hỏi địa chỉ nhà, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Nói ngay địa chỉ"
+          },
+          {
+            "key": "B",
+            "text": "Không tự ý cung cấp và báo người lớn"
+          },
+          {
+            "key": "C",
+            "text": "Dẫn người đó về nhà"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 2,
+          "zoneLabel": "Khu phố"
+        }
+      },
+      {
+        "orderIndex": 26,
+        "promptText": "Một người lạ nói rằng bố mẹ nhờ đến đón con. Con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Đi theo ngay"
+          },
+          {
+            "key": "B",
+            "text": "Kiểm tra lại với cô giáo hoặc người thân đáng tin cậy"
+          },
+          {
+            "key": "C",
+            "text": "Tự đi về cùng người đó"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 2,
+          "zoneLabel": "Khu phố"
+        }
+      },
+      {
+        "orderIndex": 27,
+        "promptText": "Nếu có người yêu cầu con giữ bí mật về việc làm con sợ hãi hoặc không thoải mái, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Giữ bí mật mãi mãi"
+          },
+          {
+            "key": "B",
+            "text": "Kể với người lớn"
+          },
+          {
+            "key": "C",
+            "text": "Không nói với ai"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 2,
+          "zoneLabel": "Khu phố"
+        }
+      },
+      {
+        "orderIndex": 28,
+        "promptText": "Nếu con bị người lớn quát mắng và đối xử không công bằng, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Chịu đựng và không nói"
+          },
+          {
+            "key": "B",
+            "text": "Tìm người lớn đáng tin cậy để chia sẻ và nhờ giúp đỡ"
+          },
+          {
+            "key": "C",
+            "text": "Bỏ nhà đi"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 2,
+          "zoneLabel": "Khu phố"
+        }
+      },
+      {
+        "orderIndex": 29,
+        "promptText": "Khi một người muốn xem hoặc chạm vào vùng riêng tư của con khiến con không thoải mái, con nên làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Im lặng vì đó là người lớn"
+          },
+          {
+            "key": "B",
+            "text": "Nói không, rời khỏi tình huống nếu có thể và kể ngay với người lớn đáng tin cậy"
+          },
+          {
+            "key": "C",
+            "text": "Làm theo yêu cầu"
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 2,
+          "zoneLabel": "Khu phố"
+        }
+      },
+      {
+        "orderIndex": 30,
+        "promptText": "Nếu có một người làm con cảm thấy sợ hãi và yêu cầu con không được kể với ai, con sẽ làm gì?",
+        "options": [
+          {
+            "key": "A",
+            "text": "Giữ bí mật và không nói với ai."
+          },
+          {
+            "key": "B",
+            "text": "Kể lại sự việc với bố mẹ hoặc người lớn đáng tin cậy."
+          },
+          {
+            "key": "C",
+            "text": "Giả vờ như không có chuyện gì xảy ra."
+          }
+        ],
+        "correctKey": "B",
+        "answerSource": "INFERRED_NEEDS_REVIEW",
+        "metadata": {
+          "zone": 2,
+          "zoneLabel": "Khu phố"
+        }
       }
     ]
   },

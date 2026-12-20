@@ -15,16 +15,48 @@ export type DeviceType = (typeof DEVICE_TYPES)[number];
 export const ANSWER_KEYS = ['A', 'B', 'C'] as const;
 export type AnswerKey = (typeof ANSWER_KEYS)[number];
 
+export const IMAGE_SIZE_SCALES = ['sm', 'md', 'lg'] as const;
+export type ImageSizeScale = (typeof IMAGE_SIZE_SCALES)[number];
+
+export interface RichTextSpan {
+  start: number;
+  end: number;
+  fontSizePx?: number;
+  bold?: boolean;
+}
+
 export interface QuestionOption {
   key: AnswerKey;
   text: string;
   imageUrl?: string | null;
+  imageSize?: ImageSizeScale | null;
+  /** Kích thước & vị trí ảnh đáp án tùy chỉnh (kéo tự do, chữ luôn nằm đè trên ảnh) */
+  imageWidthPx?: number | null;
+  imageHeightPx?: number | null;
+  imagePosX?: number | null;
+  imagePosY?: number | null;
+  /** Cỡ chữ riêng cho từng đáp án (Nhỏ / Chuẩn / To) */
+  textScale?: ImageSizeScale | null;
+  /** Định dạng cỡ chữ / in đậm theo từng đoạn văn bản được bôi đen */
+  textSpans?: RichTextSpan[] | null;
+  audioUrl?: string | null;
 }
 
 export interface QuestionMetadata {
   level?: number;
   animalType?: 'chicken' | 'duck' | 'ostrich';
   stage?: 1 | 2 | 3;
+  promptImageSize?: ImageSizeScale | null;
+  /** Kích thước & vị trí ảnh câu hỏi tùy chỉnh */
+  promptImageWidthPx?: number | null;
+  promptImageHeightPx?: number | null;
+  promptImagePosX?: number | null;
+  promptImagePosY?: number | null;
+  /** Cỡ chữ tinh chỉnh riêng cho câu hỏi & đáp án khi soạn */
+  promptTextScale?: ImageSizeScale | null;
+  optionTextScale?: ImageSizeScale | null;
+  /** Định dạng cỡ chữ / in đậm theo từng đoạn trong câu hỏi */
+  promptTextSpans?: RichTextSpan[] | null;
 }
 
 export interface EggLevelGroup {

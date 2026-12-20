@@ -389,6 +389,11 @@ export class GamesService {
   async updateAssignment(actor: AuthUser, assignmentId: string, dto: UpdateGameAssignmentDto) {
     await this.assertTeacherOwnsAssignment(actor, assignmentId);
 
+    if (dto.gameId) {
+      const game = await this.prisma.game.findUnique({ where: { id: dto.gameId } });
+      if (!game) throw new NotFoundException('Không tìm thấy lõi trò chơi.');
+    }
+
     if (dto.packId) {
       const pack = await this.prisma.questionPack.findUnique({ where: { id: dto.packId } });
       if (!pack) throw new NotFoundException('Không tìm thấy bộ câu hỏi.');
@@ -408,6 +413,7 @@ export class GamesService {
     const updated = await this.prisma.gameAssignment.update({
       where: { id: assignmentId },
       data: {
+        ...(dto.gameId !== undefined ? { gameId: dto.gameId } : {}),
         ...(dto.packId !== undefined ? { packId: dto.packId } : {}),
         ...(dto.customTitle !== undefined ? { customTitle: dto.customTitle?.trim() || null } : {}),
         ...(dto.customCoverUrl !== undefined

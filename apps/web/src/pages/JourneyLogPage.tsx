@@ -19,6 +19,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AdultSidebarLayout, type SidebarNavItem } from '../components/AdultSidebarLayout';
 import { PaginationBar } from '../components/PaginationBar';
+import { StyledSelect } from '../components/StyledSelect';
 import { apiRequest } from '../core/api';
 import { useAuth } from '../core/auth-context';
 import { resolveChildAvatar } from '../core/child-avatars';
@@ -290,8 +291,8 @@ export function JourneyLogPage() {
 
   return (
     <AdultSidebarLayout portalLabel="Góc Giáo Viên" navItems={navItems}>
-      {/* Tiêu đề + Bộ lọc gọn theo ngữ cảnh */}
-      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+      {/* Tiêu đề + Bộ lọc gọn theo ngữ cảnh (không bóp hẹp h1 khi có 3 bộ lọc) */}
+      <div className="flex flex-col gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)]">
             {activeTab === 'mistakes'
@@ -309,9 +310,9 @@ export function JourneyLogPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           {report && report.classes.length > 0 && isTeacher && (
-            <select
+            <StyledSelect
               aria-label="Lọc theo lớp học"
               value={filterClassId}
               onChange={(e) => {
@@ -321,7 +322,7 @@ export function JourneyLogPage() {
                 setLeaderboardPage(1);
                 setGardenPage(1);
               }}
-              className="h-11 max-w-full sm:max-w-[210px] rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
+              className="py-2.5 w-full sm:w-52 min-w-0 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)]"
             >
               <option value="">Tất cả lớp</option>
               {report.classes.map((c) => (
@@ -329,11 +330,11 @@ export function JourneyLogPage() {
                   {c.name} ({c.joinCode})
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           )}
 
           {isTeacher && report && (
-            <select
+            <StyledSelect
               aria-label="Lọc theo trò chơi"
               value={filterAssignmentId}
               disabled={visibleAssignments.length === 0}
@@ -342,7 +343,7 @@ export function JourneyLogPage() {
                 setLeaderboardPage(1);
                 setGardenPage(1);
               }}
-              className="h-11 max-w-full sm:max-w-[220px] rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
+              className="py-2.5 w-full sm:w-56 min-w-0 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
             >
               <option value="">
                 {visibleAssignments.length > 0
@@ -356,12 +357,12 @@ export function JourneyLogPage() {
                   {a.status !== 'ACTIVE' ? ` (${STATUS_TAG_LABEL[a.status]})` : ''}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           )}
 
           {/* Luôn giữ bộ lọc học sinh kể cả khi lớp chưa có bé để thanh lọc không bị mất/nhảy bố cục */}
           {report && (
-            <select
+            <StyledSelect
               aria-label="Lọc theo trẻ"
               value={filterChildId}
               disabled={visibleChildren.length === 0}
@@ -369,7 +370,7 @@ export function JourneyLogPage() {
                 setFilterChildId(e.target.value);
                 setLeaderboardPage(1);
               }}
-              className="h-11 max-w-full sm:max-w-[210px] rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
+              className="py-2.5 w-full sm:w-52 min-w-0 rounded-xl border-2 border-[var(--border-subtle)] bg-white px-3.5 text-xs sm:text-sm font-bold text-[var(--text-primary)] disabled:opacity-65"
             >
               <option value="">
                 {visibleChildren.length > 0
@@ -381,7 +382,7 @@ export function JourneyLogPage() {
                   {c.displayName} · {c.studentCode}
                 </option>
               ))}
-            </select>
+            </StyledSelect>
           )}
 
           {isTeacher && (
@@ -531,7 +532,7 @@ export function JourneyLogPage() {
               ) : (
                 <>
                   {/* Danh sách thẻ xếp hạng gọn trên điện thoại (không cần kéo ngang) */}
-                  <div className="space-y-2.5 md:hidden">
+                  <div className="space-y-2.5 @4xl:hidden">
                     {pagedLeaderboard.map((row) => {
                       const avatar = resolveChildAvatar(row.avatarKey);
                       const AvatarIcon = avatar.Icon;
@@ -595,17 +596,27 @@ export function JourneyLogPage() {
                     })}
                   </div>
 
-                  {/* Bảng đầy đủ trên Tablet / Desktop với table-fixed chống tràn tên dài */}
-                  <div className="hidden md:block overflow-x-auto rounded-2xl border-2 border-[var(--border-subtle)] bg-white">
+                  {/* Bảng đầy đủ theo @container: dùng colgroup + table-fixed để tiêu đề & ô trùng khít 100%, tên dài không đẩy tràn bảng */}
+                  <div className="hidden @4xl:block overflow-x-auto rounded-2xl border-2 border-[var(--border-subtle)] bg-white">
                     <table className="w-full text-left border-collapse table-fixed">
+                      <colgroup>
+                        <col className="w-[175px]" />
+                        <col />
+                        <col className="w-[125px]" />
+                        <col className="w-[140px]" />
+                        <col className="w-[100px]" />
+                        <col className="w-[105px]" />
+                      </colgroup>
                       <thead>
                         <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs font-extrabold text-[var(--text-secondary)]">
-                          <th className="py-3 px-4 w-[20%]">Thứ hạng & Danh hiệu</th>
-                          <th className="py-3 px-4 w-[32%]">Học sinh</th>
-                          <th className="py-3 px-4 w-[13%] text-right">Điểm thành tích</th>
-                          <th className="py-3 px-4 w-[15%] text-right">Đúng lần đầu</th>
-                          <th className="py-3 px-4 w-[10%] text-right">Tốc độ TB</th>
-                          <th className="py-3 px-4 w-[10%] text-right">Hoàn thành</th>
+                          <th className="py-3 px-4 whitespace-nowrap">Thứ hạng & Danh hiệu</th>
+                          <th className="py-3 px-4">Học sinh</th>
+                          <th className="py-3 px-4 whitespace-nowrap text-right">
+                            Điểm thành tích
+                          </th>
+                          <th className="py-3 px-4 whitespace-nowrap text-right">Đúng lần đầu</th>
+                          <th className="py-3 px-4 whitespace-nowrap text-right">Tốc độ TB</th>
+                          <th className="py-3 px-4 whitespace-nowrap text-right">Hoàn thành</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--border-subtle)] text-sm">
@@ -620,7 +631,7 @@ export function JourneyLogPage() {
                               <td className="py-3 px-4 whitespace-nowrap">
                                 {renderRewardBadge(row)}
                               </td>
-                              <td className="py-3 px-4">
+                              <td className="py-3 px-4 overflow-hidden">
                                 <div className="flex items-center gap-2.5 min-w-0">
                                   <span
                                     className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border ${avatar.bgClass} ${avatar.ringClass} ${avatar.textClass}`}
@@ -740,23 +751,23 @@ export function JourneyLogPage() {
                         key={g.assignmentId ?? g.gameKey}
                         className="rounded-2xl border-2 border-[var(--border-subtle)] bg-white p-4 space-y-3"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-subtle)] text-[var(--primary)]">
+                        <div className="flex items-start justify-between gap-2.5">
+                          <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-subtle)] text-[var(--primary)] mt-0.5">
                               <Icon className="h-5 w-5" />
                             </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <p
-                                  title={g.gameName}
-                                  className="font-extrabold text-[var(--text-primary)] truncate"
-                                >
-                                  {g.gameName}
-                                </p>
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <p
+                                title={g.gameName}
+                                className="font-extrabold text-[var(--text-primary)] line-clamp-2 break-anywhere leading-snug"
+                              >
+                                {g.gameName}
+                              </p>
+                              <div className="flex flex-wrap items-center gap-1.5">
                                 {g.className && !filterClassId && (
                                   <span
                                     title={g.className}
-                                    className="max-w-[110px] shrink-0 truncate rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-bold text-[var(--primary)]"
+                                    className="max-w-[180px] truncate rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-bold text-[var(--primary)]"
                                   >
                                     {g.className}
                                   </span>
@@ -766,10 +777,10 @@ export function JourneyLogPage() {
                                     {STATUS_TAG_LABEL[g.status]}
                                   </span>
                                 )}
+                                <span className="text-xs text-[var(--text-secondary)]">
+                                  TB {g.completedQuestions} / {g.totalQuestions} câu
+                                </span>
                               </div>
-                              <p className="text-xs text-[var(--text-secondary)]">
-                                TB {g.completedQuestions} / {g.totalQuestions} câu
-                              </p>
                             </div>
                           </div>
                           <span className="text-sm font-extrabold text-[var(--primary)] shrink-0">

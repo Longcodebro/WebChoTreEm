@@ -112,8 +112,9 @@ export function ChildJourneyPage() {
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]">
               <Sun className="h-5 w-5" />
             </span>
-            <span className="text-base sm:text-xl font-extrabold text-[var(--primary)] truncate">
-              Vườn Quyền Của Bé
+            <span className="text-sm sm:text-xl font-extrabold text-[var(--primary)] truncate">
+              <span className="sm:hidden">Vườn Quyền</span>
+              <span className="hidden sm:inline">Vườn Quyền Của Bé</span>
             </span>
           </button>
 
@@ -126,10 +127,12 @@ export function ChildJourneyPage() {
             <button
               type="button"
               onClick={() => navigate('/play/settings')}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-extrabold text-[var(--text-primary)] hover:border-[var(--primary)]"
+              aria-label="Cài đặt tài khoản"
+              title="Cài đặt cỡ chữ, giọng đọc & hồ sơ"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-extrabold text-[var(--text-primary)] hover:border-[var(--primary)] whitespace-nowrap"
             >
-              <Settings className="h-4 w-4 text-[var(--primary)]" />
-              <span>Cài đặt</span>
+              <Settings className="h-4 w-4 text-[var(--primary)] shrink-0" />
+              <span className="hidden sm:inline">Cài đặt</span>
             </button>
 
             <button
@@ -138,10 +141,12 @@ export function ChildJourneyPage() {
                 await logout();
                 navigate('/login', { replace: true });
               }}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-4 py-1.5 text-xs sm:text-sm font-bold text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--text-primary)]"
+              aria-label="Đăng xuất"
+              title="Đăng xuất"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[var(--border-subtle)] bg-white px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-bold text-[var(--text-secondary)] hover:border-[var(--primary)] hover:text-[var(--text-primary)] whitespace-nowrap"
             >
-              <LogOut className="h-4 w-4" />
-              Đăng xuất
+              <LogOut className="h-4 w-4 shrink-0" />
+              <span className="hidden sm:inline">Đăng xuất</span>
             </button>
           </div>
         </div>
@@ -230,11 +235,11 @@ export function ChildJourneyPage() {
                     }}
                     className="text-left rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/45 hover:bg-[var(--surface-hero)]/45 hover:border-[var(--primary)] transition-colors p-4 sm:p-5 space-y-1.5"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-start gap-2.5 min-w-0">
                       <GardenSmallIcon iconKey={game.iconKey} gameKey={game.gameKey} />
                       <h2
                         title={game.gameName}
-                        className={`${getOptionTextSizeClass(settings.fontSizeScale)} font-extrabold text-[var(--text-primary)] truncate`}
+                        className={`${getOptionTextSizeClass(settings.fontSizeScale)} font-extrabold text-[var(--text-primary)] line-clamp-2 break-anywhere leading-snug`}
                       >
                         {game.gameName}
                       </h2>

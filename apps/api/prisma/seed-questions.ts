@@ -14,7 +14,8 @@ interface SeedPack {
   questions: Array<{
     orderIndex: number;
     promptText: string;
-    options: Array<{ key: 'A' | 'B' | 'C'; text: string }>;
+    audioUrl?: string | null;
+    options: Array<{ key: 'A' | 'B' | 'C'; text: string; audioUrl?: string | null }>;
     correctKey: 'A' | 'B' | 'C';
     metadata: Record<string, unknown>;
   }>;
@@ -66,6 +67,7 @@ async function main() {
         },
         update: {
           promptText: q.promptText,
+          audioUrl: q.audioUrl ?? null,
           optionsJson: q.options,
           correctKey: q.correctKey,
           metadataJson: q.metadata as object,
@@ -74,6 +76,7 @@ async function main() {
           packId: pack.id,
           orderIndex: q.orderIndex,
           promptText: q.promptText,
+          audioUrl: q.audioUrl ?? null,
           optionsJson: q.options,
           correctKey: q.correctKey,
           metadataJson: q.metadata as object,
