@@ -12,15 +12,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Chạy đến hỏi thăm và báo cô giáo."
+            "text": "Chạy đến hỏi thăm và báo cô giáo.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q01-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Cười bạn."
+            "text": "Cười bạn.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q01-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Bỏ đi chơi tiếp."
+            "text": "Bỏ đi chơi tiếp.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q01-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -28,7 +31,8 @@
         "metadata": {
           "zone": 0,
           "zoneLabel": "Sân trường"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q01-prompt.mp3"
       },
       {
         "orderIndex": 2,
@@ -36,15 +40,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Quan tâm, chăm sóc và thông báo cho gia đình"
+            "text": "Quan tâm, chăm sóc và thông báo cho gia đình",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q02-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Bỏ mặc bạn"
+            "text": "Bỏ mặc bạn",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q02-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Bảo bạn tự về nhà"
+            "text": "Bảo bạn tự về nhà",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q02-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -52,7 +59,8 @@
         "metadata": {
           "zone": 0,
           "zoneLabel": "Sân trường"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q02-prompt.mp3"
       },
       {
         "orderIndex": 3,
@@ -60,15 +68,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Có."
+            "text": "Có.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q03-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Không."
+            "text": "Không.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q03-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Chỉ khi con bị đau nặng."
+            "text": "Chỉ khi con bị đau nặng.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q03-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -76,7 +87,8 @@
         "metadata": {
           "zone": 0,
           "zoneLabel": "Sân trường"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q03-prompt.mp3"
       },
       {
         "orderIndex": 4,
@@ -84,15 +96,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Có"
+            "text": "Có",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q04-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Không"
+            "text": "Không",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q04-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Chỉ khi con mắc lỗi"
+            "text": "Chỉ khi con mắc lỗi",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q04-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -100,7 +115,8 @@
         "metadata": {
           "zone": 0,
           "zoneLabel": "Sân trường"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q04-prompt.mp3"
       },
       {
         "orderIndex": 5,
@@ -108,15 +124,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Vì có thể làm bạn bị đau và tổn thương."
+            "text": "Vì có thể làm bạn bị đau và tổn thương.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q05-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Vì bạn sẽ không chơi với con nữa."
+            "text": "Vì bạn sẽ không chơi với con nữa.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q05-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Vì cô giáo sẽ không cho con chơi."
+            "text": "Vì cô giáo sẽ không cho con chơi.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q05-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -124,7 +143,8 @@
         "metadata": {
           "zone": 0,
           "zoneLabel": "Sân trường"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q05-prompt.mp3"
       },
       {
         "orderIndex": 6,
@@ -132,15 +152,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Im lặng và không quan tâm."
+            "text": "Im lặng và không quan tâm.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q06-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Báo với cô giáo hoặc người lớn để được giúp đỡ."
+            "text": "Báo với cô giáo hoặc người lớn để được giúp đỡ.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q06-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Tự ý lấy đồ của người khác để trả lại."
+            "text": "Tự ý lấy đồ của người khác để trả lại.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q06-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -148,7 +171,8 @@
         "metadata": {
           "zone": 0,
           "zoneLabel": "Sân trường"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q06-prompt.mp3"
       },
       {
         "orderIndex": 7,
@@ -156,15 +180,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Có, con sẽ nói với cô giáo hoặc bố mẹ."
+            "text": "Có, con sẽ nói với cô giáo hoặc bố mẹ.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q07-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Không, con sẽ im lặng."
+            "text": "Không, con sẽ im lặng.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q07-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Con sẽ trêu chọc lại các bạn."
+            "text": "Con sẽ trêu chọc lại các bạn.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q07-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -172,7 +199,8 @@
         "metadata": {
           "zone": 0,
           "zoneLabel": "Sân trường"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q07-prompt.mp3"
       },
       {
         "orderIndex": 8,
@@ -180,15 +208,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Đúng, vì bạn nhỏ phải nghe lời"
+            "text": "Đúng, vì bạn nhỏ phải nghe lời",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q08-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Không đúng, trẻ em có quyền được bảo vệ khỏi bạo lực"
+            "text": "Không đúng, trẻ em có quyền được bảo vệ khỏi bạo lực",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q08-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Không biết"
+            "text": "Không biết",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q08-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -196,7 +227,8 @@
         "metadata": {
           "zone": 0,
           "zoneLabel": "Sân trường"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q08-prompt.mp3"
       },
       {
         "orderIndex": 9,
@@ -204,15 +236,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Cười cùng mọi người"
+            "text": "Cười cùng mọi người",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q09-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Không tham gia trêu chọc, động viên bạn và báo cô giáo nếu cần"
+            "text": "Không tham gia trêu chọc, động viên bạn và báo cô giáo nếu cần",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q09-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Tránh xa bạn"
+            "text": "Tránh xa bạn",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q09-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -220,7 +255,8 @@
         "metadata": {
           "zone": 0,
           "zoneLabel": "Sân trường"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q09-prompt.mp3"
       },
       {
         "orderIndex": 10,
@@ -228,15 +264,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Không chơi cùng bạn."
+            "text": "Không chơi cùng bạn.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q10-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Cười chê bạn."
+            "text": "Cười chê bạn.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q10-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Tôn trọng, quan tâm và đối xử bình đẳng với bạn."
+            "text": "Tôn trọng, quan tâm và đối xử bình đẳng với bạn.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q10-opt-C.mp3"
           }
         ],
         "correctKey": "C",
@@ -244,7 +283,8 @@
         "metadata": {
           "zone": 0,
           "zoneLabel": "Sân trường"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q10-prompt.mp3"
       },
       {
         "orderIndex": 11,
@@ -252,15 +292,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Có."
+            "text": "Có.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q11-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Không."
+            "text": "Không.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q11-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Chỉ khi con yêu cầu."
+            "text": "Chỉ khi con yêu cầu.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q11-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -268,7 +311,8 @@
         "metadata": {
           "zone": 1,
           "zoneLabel": "Công viên"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q11-prompt.mp3"
       },
       {
         "orderIndex": 12,
@@ -276,15 +320,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Có"
+            "text": "Có",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q12-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Không"
+            "text": "Không",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q12-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Con sẽ đi theo nếu họ cho quà"
+            "text": "Con sẽ đi theo nếu họ cho quà",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q12-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -292,7 +339,8 @@
         "metadata": {
           "zone": 1,
           "zoneLabel": "Công viên"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q12-prompt.mp3"
       },
       {
         "orderIndex": 13,
@@ -300,15 +348,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Đi theo người đó."
+            "text": "Đi theo người đó.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q13-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Nói không, tìm đến người lớn đáng tin cậy để giúp đỡ."
+            "text": "Nói không, tìm đến người lớn đáng tin cậy để giúp đỡ.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q13-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Im lặng và làm theo."
+            "text": "Im lặng và làm theo.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q13-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -316,7 +367,8 @@
         "metadata": {
           "zone": 1,
           "zoneLabel": "Công viên"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q13-prompt.mp3"
       },
       {
         "orderIndex": 14,
@@ -324,15 +376,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Vì có thể gặp nguy hiểm"
+            "text": "Vì có thể gặp nguy hiểm",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q14-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Vì quà không đẹp"
+            "text": "Vì quà không đẹp",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q14-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Vì người lạ không biết chơi"
+            "text": "Vì người lạ không biết chơi",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q14-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -340,7 +395,8 @@
         "metadata": {
           "zone": 1,
           "zoneLabel": "Công viên"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q14-prompt.mp3"
       },
       {
         "orderIndex": 15,
@@ -348,15 +404,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Có."
+            "text": "Có.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q15-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Không."
+            "text": "Không.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q15-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Chỉ khi con khóc."
+            "text": "Chỉ khi con khóc.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q15-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -364,7 +423,8 @@
         "metadata": {
           "zone": 1,
           "zoneLabel": "Công viên"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q15-prompt.mp3"
       },
       {
         "orderIndex": 16,
@@ -372,15 +432,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Đi theo một người lạ để nhờ đưa về."
+            "text": "Đi theo một người lạ để nhờ đưa về.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q16-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Ở lại nơi an toàn và nhờ nhân viên bảo vệ hoặc người có trách nhiệm giúp đỡ."
+            "text": "Ở lại nơi an toàn và nhờ nhân viên bảo vệ hoặc người có trách nhiệm giúp đỡ.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q16-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Tự đi tìm đường về nhà."
+            "text": "Tự đi tìm đường về nhà.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q16-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -388,7 +451,8 @@
         "metadata": {
           "zone": 1,
           "zoneLabel": "Công viên"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q16-prompt.mp3"
       },
       {
         "orderIndex": 17,
@@ -396,15 +460,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Bỏ đi"
+            "text": "Bỏ đi",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q17-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Báo cho người lớn hoặc nhân viên bảo vệ gần đó"
+            "text": "Báo cho người lớn hoặc nhân viên bảo vệ gần đó",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q17-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Tự đưa em đi tìm nhà"
+            "text": "Tự đưa em đi tìm nhà",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q17-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -412,7 +479,8 @@
         "metadata": {
           "zone": 1,
           "zoneLabel": "Công viên"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q17-prompt.mp3"
       },
       {
         "orderIndex": 18,
@@ -420,15 +488,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Đồng ý ngay"
+            "text": "Đồng ý ngay",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q18-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Nói với người lớn đáng tin cậy"
+            "text": "Nói với người lớn đáng tin cậy",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q18-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Tự đi theo người đó"
+            "text": "Tự đi theo người đó",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q18-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -436,7 +507,8 @@
         "metadata": {
           "zone": 1,
           "zoneLabel": "Công viên"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q18-prompt.mp3"
       },
       {
         "orderIndex": 19,
@@ -444,15 +516,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Người lớn đáng tin cậy"
+            "text": "Người lớn đáng tin cậy",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q19-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Không nói với ai"
+            "text": "Không nói với ai",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q19-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Người lạ trên đường"
+            "text": "Người lạ trên đường",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q19-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -460,7 +535,8 @@
         "metadata": {
           "zone": 1,
           "zoneLabel": "Công viên"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q19-prompt.mp3"
       },
       {
         "orderIndex": 20,
@@ -468,15 +544,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Im lặng và không nói với ai."
+            "text": "Im lặng và không nói với ai.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q20-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Nói với bố mẹ, cô giáo hoặc người lớn đáng tin cậy."
+            "text": "Nói với bố mẹ, cô giáo hoặc người lớn đáng tin cậy.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q20-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Làm theo mọi yêu cầu của người đó."
+            "text": "Làm theo mọi yêu cầu của người đó.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q20-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -484,7 +563,8 @@
         "metadata": {
           "zone": 1,
           "zoneLabel": "Công viên"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q20-prompt.mp3"
       },
       {
         "orderIndex": 21,
@@ -492,15 +572,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Bố mẹ, thầy cô"
+            "text": "Bố mẹ, thầy cô",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q21-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Người lạ"
+            "text": "Người lạ",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q21-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Người không quen biết"
+            "text": "Người không quen biết",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q21-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -508,7 +591,8 @@
         "metadata": {
           "zone": 2,
           "zoneLabel": "Khu phố"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q21-prompt.mp3"
       },
       {
         "orderIndex": 22,
@@ -516,15 +600,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Có"
+            "text": "Có",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q22-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Không"
+            "text": "Không",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q22-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Chỉ khi ở nhà"
+            "text": "Chỉ khi ở nhà",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q22-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -532,7 +619,8 @@
         "metadata": {
           "zone": 2,
           "zoneLabel": "Khu phố"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q22-prompt.mp3"
       },
       {
         "orderIndex": 23,
@@ -540,15 +628,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Chăm sóc khi trẻ bị ốm"
+            "text": "Chăm sóc khi trẻ bị ốm",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q23-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Đánh mắng trẻ"
+            "text": "Đánh mắng trẻ",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q23-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Bỏ mặc trẻ khi gặp nguy hiểm"
+            "text": "Bỏ mặc trẻ khi gặp nguy hiểm",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q23-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -556,7 +647,8 @@
         "metadata": {
           "zone": 2,
           "zoneLabel": "Khu phố"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q23-prompt.mp3"
       },
       {
         "orderIndex": 24,
@@ -564,15 +656,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Bạo lực và xâm hại"
+            "text": "Bạo lực và xâm hại",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q24-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Vui chơi"
+            "text": "Vui chơi",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q24-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Học tập"
+            "text": "Học tập",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q24-opt-C.mp3"
           }
         ],
         "correctKey": "A",
@@ -580,7 +675,8 @@
         "metadata": {
           "zone": 2,
           "zoneLabel": "Khu phố"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q24-prompt.mp3"
       },
       {
         "orderIndex": 25,
@@ -588,15 +684,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Nói ngay địa chỉ"
+            "text": "Nói ngay địa chỉ",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q25-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Không tự ý cung cấp và báo người lớn"
+            "text": "Không tự ý cung cấp và báo người lớn",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q25-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Dẫn người đó về nhà"
+            "text": "Dẫn người đó về nhà",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q25-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -604,7 +703,8 @@
         "metadata": {
           "zone": 2,
           "zoneLabel": "Khu phố"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q25-prompt.mp3"
       },
       {
         "orderIndex": 26,
@@ -612,15 +712,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Đi theo ngay"
+            "text": "Đi theo ngay",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q26-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Kiểm tra lại với cô giáo hoặc người thân đáng tin cậy"
+            "text": "Kiểm tra lại với cô giáo hoặc người thân đáng tin cậy",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q26-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Tự đi về cùng người đó"
+            "text": "Tự đi về cùng người đó",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q26-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -628,7 +731,8 @@
         "metadata": {
           "zone": 2,
           "zoneLabel": "Khu phố"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q26-prompt.mp3"
       },
       {
         "orderIndex": 27,
@@ -636,15 +740,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Giữ bí mật mãi mãi"
+            "text": "Giữ bí mật mãi mãi",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q27-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Kể với người lớn"
+            "text": "Kể với người lớn",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q27-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Không nói với ai"
+            "text": "Không nói với ai",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q27-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -652,7 +759,8 @@
         "metadata": {
           "zone": 2,
           "zoneLabel": "Khu phố"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q27-prompt.mp3"
       },
       {
         "orderIndex": 28,
@@ -660,15 +768,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Chịu đựng và không nói"
+            "text": "Chịu đựng và không nói",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q28-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Tìm người lớn đáng tin cậy để chia sẻ và nhờ giúp đỡ"
+            "text": "Tìm người lớn đáng tin cậy để chia sẻ và nhờ giúp đỡ",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q28-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Bỏ nhà đi"
+            "text": "Bỏ nhà đi",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q28-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -676,7 +787,8 @@
         "metadata": {
           "zone": 2,
           "zoneLabel": "Khu phố"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q28-prompt.mp3"
       },
       {
         "orderIndex": 29,
@@ -684,15 +796,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Im lặng vì đó là người lớn"
+            "text": "Im lặng vì đó là người lớn",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q29-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Nói không, rời khỏi tình huống nếu có thể và kể ngay với người lớn đáng tin cậy"
+            "text": "Nói không, rời khỏi tình huống nếu có thể và kể ngay với người lớn đáng tin cậy",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q29-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Làm theo yêu cầu"
+            "text": "Làm theo yêu cầu",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q29-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -700,7 +815,8 @@
         "metadata": {
           "zone": 2,
           "zoneLabel": "Khu phố"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q29-prompt.mp3"
       },
       {
         "orderIndex": 30,
@@ -708,15 +824,18 @@
         "options": [
           {
             "key": "A",
-            "text": "Giữ bí mật và không nói với ai."
+            "text": "Giữ bí mật và không nói với ai.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q30-opt-A.mp3"
           },
           {
             "key": "B",
-            "text": "Kể lại sự việc với bố mẹ hoặc người lớn đáng tin cậy."
+            "text": "Kể lại sự việc với bố mẹ hoặc người lớn đáng tin cậy.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q30-opt-B.mp3"
           },
           {
             "key": "C",
-            "text": "Giả vờ như không có chuyện gì xảy ra."
+            "text": "Giả vờ như không có chuyện gì xảy ra.",
+            "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q30-opt-C.mp3"
           }
         ],
         "correctKey": "B",
@@ -724,7 +843,8 @@
         "metadata": {
           "zone": 2,
           "zoneLabel": "Khu phố"
-        }
+        },
+        "audioUrl": "https://jzqfajkdexgzjybftjuz.supabase.co/storage/v1/object/public/vuon-quyen-media/audios/safe_garden/q30-prompt.mp3"
       }
     ]
   },
