@@ -24,7 +24,7 @@ export interface ChildProfileInfo {
 
 export const DEFAULT_CHILD_SETTINGS: ChildSettings = {
   fontSizeScale: 'normal',
-  voiceGender: 'female',
+  voiceGender: 'male',
   speechRate: 'normal',
   voiceVolume: 1,
   sfxEnabled: true,
@@ -67,7 +67,7 @@ function normalizeSettings(raw?: Partial<ChildSettings> | null): ChildSettings {
       raw.fontSizeScale === 'large' || raw.fontSizeScale === 'xlarge'
         ? raw.fontSizeScale
         : 'normal',
-    voiceGender: raw.voiceGender === 'male' ? 'male' : 'female',
+    voiceGender: raw.voiceGender === 'female' ? 'female' : 'male',
     speechRate: raw.speechRate === 'slow' || raw.speechRate === 'fast' ? raw.speechRate : 'normal',
     voiceVolume:
       typeof raw.voiceVolume === 'number' && !Number.isNaN(raw.voiceVolume)

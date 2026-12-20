@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { audioManager } from '../core/audio-manager';
+import { SYSTEM_AUDIO } from '../core/system-audio';
 import type { GameSceneProps } from '../engine/game-types';
 
 type ToolId = 'seed' | 'water' | 'fertilizer' | 'harvest';
@@ -240,7 +241,7 @@ export function CareGardenScene({
 
             <button
               type="button"
-              onClick={() => audioManager.speak(voiceCue)}
+              onClick={() => audioManager.speak(voiceCue, !nextQuestion ? SYSTEM_AUDIO.careDone : null)}
               aria-label="Nghe cây đang cần gì"
               className="inline-flex min-h-14 items-center gap-3 rounded-full bg-white/95 border-2 border-[var(--primary)] px-4 py-2 shadow-lg hover:scale-105 transition-transform"
             >

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { audioManager } from '../core/audio-manager';
+import { SYSTEM_AUDIO } from '../core/system-audio';
 import type { GameSceneProps } from '../engine/game-types';
 
 const PLAYGROUND_TOYS = [
@@ -113,6 +114,7 @@ export function EggPickerScene({
         setSelectedLevelIdx(firstOpenLevelIdx);
         audioManager.speak(
           'Tuyệt vời quá! Bé mở khóa thêm đồ chơi mới và sang ổ trứng tiếp theo nhé!',
+          SYSTEM_AUDIO.eggNextLevel,
         );
       }, 700);
       return () => window.clearTimeout(timer);
@@ -459,6 +461,7 @@ export function EggPickerScene({
               onClick={() =>
                 audioManager.speak(
                   'Bé bấm nút mũi tên để di chuyển kẹp gỗ, rồi bấm nút màu đỏ để gắp trứng, hoặc chạm kéo thẳng quả trứng vào rổ nhé!',
+                  SYSTEM_AUDIO.eggGuide,
                 )
               }
               aria-label="Nghe cách gắp trứng"

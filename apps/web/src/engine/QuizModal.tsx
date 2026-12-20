@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2, Circle, Heart, RotateCcw, Star, Volume2, X } 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RichTextView } from '../components/RichTextView';
 import { audioManager } from '../core/audio-manager';
+import { SYSTEM_AUDIO } from '../core/system-audio';
 import {
   getOptionTextSizeClass,
   getPromptTextSizeClass,
@@ -159,11 +160,11 @@ export function QuizModal({
       if (result.isCorrect) {
         setStatus('correct');
         audioManager.playCorrect();
-        audioManager.speak(result.feedbackText);
+        audioManager.speak(result.feedbackText, SYSTEM_AUDIO.correct);
       } else {
         setStatus('wrong');
         audioManager.playWrong();
-        audioManager.speak(result.feedbackText);
+        audioManager.speak(result.feedbackText, SYSTEM_AUDIO.wrong);
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Chưa gửi được, bé thử lại nhé!');

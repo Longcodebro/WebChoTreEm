@@ -35,7 +35,7 @@ class AudioManager {
   private sequenceToken = 0;
   private pendingTimer: number | null = null;
   private prefs: AudioPreferences = {
-    voiceGender: 'female',
+    voiceGender: 'male',
     speechRate: 'normal',
     voiceVolume: 1,
     sfxEnabled: true,
@@ -223,9 +223,14 @@ class AudioManager {
         }
         this.speakWithTts(text, onDone);
       };
-      audio.play().catch(() => {
+      audio.play().catch((err: unknown) => {
         if (this.activeAudioEl === audio) {
           this.activeAudioEl = null;
+        }
+        // Không rơi về giọng Web Speech cũ khi trình duyệt chỉ tạm chặn autoplay cho file MP3 hợp lệ
+        if (err instanceof DOMException && err.name === 'NotAllowedError') {
+          onDone?.();
+          return;
         }
         this.speakWithTts(text, onDone);
       });

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { audioManager } from '../core/audio-manager';
+import { SYSTEM_AUDIO } from '../core/system-audio';
 import type { GameSceneProps } from '../engine/game-types';
 
 const ZONE_META = [
@@ -134,8 +135,15 @@ export function SafeGardenScene({
     if (curAllDone && firstUnsolvedIdx >= 0 && zoneForFirstUnsolved !== activeZone) {
       const timer = window.setTimeout(() => {
         setActiveZone(zoneForFirstUnsolved);
+        const zoneAudio =
+          zoneForFirstUnsolved === 1
+            ? SYSTEM_AUDIO.safeZonePark
+            : zoneForFirstUnsolved === 2
+              ? SYSTEM_AUDIO.safeZoneNeighborhood
+              : null;
         audioManager.speak(
           `Giỏi quá! Mình cùng sang khu ${zones[zoneForFirstUnsolved]?.label ?? 'tiếp theo'} nhé!`,
+          zoneAudio,
         );
       }, 650);
       return () => window.clearTimeout(timer);
@@ -343,7 +351,14 @@ export function SafeGardenScene({
           <div className="relative z-10 mt-6 flex items-end gap-3">
             <button
               type="button"
-              onClick={() => audioManager.speak(voicePrompt)}
+              onClick={() =>
+                audioManager.speak(
+                  voicePrompt,
+                  firstUnsolvedIdx >= 0
+                    ? SYSTEM_AUDIO.safePromptActive
+                    : SYSTEM_AUDIO.safePromptDone,
+                )
+              }
               aria-label="Nghe bạn nhỏ hướng dẫn"
               className="group relative flex items-end gap-3 text-left focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
             >
